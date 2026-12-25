@@ -14,6 +14,7 @@ html,body{height:100%;overflow:hidden;background:#0d0f0c;font-family:-apple-syst
 #muteBtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:44px;height:44px;border:0;border-radius:50%;
   background:rgba(0,0,0,.42);color:#fff;font-size:18px;line-height:44px;padding:0;cursor:pointer}
 #muteBtn:active{transform:translateX(-50%) scale(.94)}
+#muteBtn.hide{display:none}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:26px 22px;color:#fff;background:rgba(8,9,8,.86)}
 .overlay.hide{display:none}
@@ -33,19 +34,89 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 .stats small{display:block;font-size:11px;color:#a8b0a4;margin-top:3px;letter-spacing:.5px}
 .share{margin-top:16px;font-size:15px;font-weight:700;color:#fff;background:rgba(255,212,0,.12);border:1px dashed rgba(255,212,0,.5);
   border-radius:14px;padding:12px 16px;max-width:330px;line-height:1.4}
+
+/* ---------- how to play ---------- */
+.overlay.rules{padding:0;justify-content:flex-start;background:radial-gradient(130% 70% at 50% 0%,#1c2519 0%,#0b0d0a 62%),#0b0d0a}
+.rWrap{display:flex;flex-direction:column;width:100%;height:100%;max-width:430px;margin:0 auto}
+.rHead{flex:0 0 auto;padding:calc(6px + env(safe-area-inset-top)) 18px 4px;text-align:center}
+.rKicker{font-size:9px;letter-spacing:3.5px;color:#8b9486;font-weight:800}
+.rTitle{font-size:22px;letter-spacing:1.5px;font-weight:900;color:#ffd400;margin-top:2px;text-shadow:0 3px 0 #7a5c00,0 8px 18px rgba(0,0,0,.55)}
+.rBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:1px 13px 2px;text-align:left}
+.rBody::-webkit-scrollbar{width:0;height:0}
+.sec{margin-top:6px}
+.secH{display:flex;align-items:center;gap:7px;padding-bottom:3px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:4px}
+.secH .num{font-size:10px;font-weight:900;letter-spacing:.5px;color:#0e120d;background:#cfd6c6;border-radius:5px;padding:2px 5px}
+.secH .lbl{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#dfe6d8}
+.row{display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:11px;background:rgba(255,255,255,.045);margin-bottom:3px}
+.row .ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,.34);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.row .ic canvas{display:block}
+.row .tx{font-size:11.5px;line-height:1.28;color:#c7cfc0}
+.row .tx b{color:#fff;font-weight:800}
+.note{font-size:11px;line-height:1.3;color:#9aa392;margin:2px 0 0 6px;padding-left:8px;border-left:2px solid rgba(255,255,255,.16)}
+.note b{color:#e8eddf}
+.sec.red .secH .num{background:#ff5252;color:#2a0505}
+.sec.red .secH .lbl{color:#ff8b8b}
+.sec.red .row{background:rgba(255,60,60,.1);box-shadow:inset 0 0 0 1px rgba(255,70,70,.28)}
+.sec.red .note{border-left-color:rgba(255,80,80,.75);color:#ffb3b3}
+.sec.amber .secH .num{background:#ffab1f;color:#2a1a00}
+.sec.amber .secH .lbl{color:#ffc46b}
+.sec.amber .row{background:rgba(255,160,20,.1);box-shadow:inset 0 0 0 1px rgba(255,170,30,.3)}
+.sec.amber .note{border-left-color:rgba(255,180,50,.8);color:#ffd39a}
+.sec.green .secH .num{background:#25d96b;color:#04220f}
+.sec.green .secH .lbl{color:#7ff0a8}
+.sec.green .row{background:rgba(37,217,107,.1);box-shadow:inset 0 0 0 1px rgba(60,230,120,.28)}
+.sec.green .note{border-left-color:rgba(60,230,120,.8);color:#a6f5c2}
+.rFoot{flex:0 0 auto;padding:6px 16px calc(7px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,10,0),#0b0d0a 26%)}
+.rFoot .btn{width:100%;margin-top:0;padding:15px 0;font-size:19px;letter-spacing:2.5px}
+.rFoot .best{margin-top:7px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<button id="muteBtn" aria-label="sound">🔊</button>
+<button id="muteBtn" class="hide" aria-label="sound">🔊</button>
 
-<div id="startScreen" class="overlay">
-  <div class="badge">🛺</div>
-  <h1>AUTO WALA</h1>
-  <p class="sub">3 lanes. Swipe left / right. Tap to hop.</p>
-  <p class="hint">Dodge the traffic. Hop the potholes and speed breakers. Pick up passengers.<br>Every 200 m the city changes and the traffic gets meaner.</p>
-  <button id="startBtn" class="btn">START</button>
-  <p class="best" id="bestStart"></p>
+<div id="startScreen" class="overlay rules">
+  <div class="rWrap">
+    <div class="rHead">
+      <div class="rKicker">AUTO WALA</div>
+      <div class="rTitle">HOW TO PLAY</div>
+    </div>
+    <div class="rBody">
+      <div class="sec">
+        <div class="secH"><span class="num">01</span><span class="lbl">DRIVE THE AUTO</span></div>
+        <div class="row"><span class="ic" data-ic="auto"></span><span class="tx"><b>Three lanes.</b> Swipe left or right, or press the arrow keys, to change lane.</span></div>
+        <div class="row"><span class="ic" data-ic="hop"></span><span class="tx"><b>Tap or press space to hop.</b> You are off the road for about 0.6 s and clear anything low.</span></div>
+      </div>
+      <div class="sec red">
+        <div class="secH"><span class="num">02</span><span class="lbl">RED RIM - ENDS THE RUN</span></div>
+        <div class="row"><span class="ic" data-ic="truck"></span><span class="tx"><b>Truck.</b> Tall and wide. No hop gets over it, so change lane.</span></div>
+        <div class="row"><span class="ic" data-ic="scooter"></span><span class="tx"><b>Scooter.</b> Comes at you quicker than everything else.</span></div>
+        <div class="row"><span class="ic" data-ic="cow"></span><span class="tx"><b>Cow.</b> Standing in the lane and not moving.</span></div>
+        <div class="row"><span class="ic" data-ic="police"></span><span class="tx"><b>Traffic cop.</b> Stops the lane dead with a raised hand.</span></div>
+        <div class="note">All four carry the red rim and a red light under them. Touch one and it is over.</div>
+      </div>
+      <div class="sec amber">
+        <div class="secH"><span class="num">03</span><span class="lbl">AMBER GLOW - HOP IT</span></div>
+        <div class="row"><span class="ic" data-ic="pothole"></span><span class="tx"><b>Pothole.</b> Hop over it.</span></div>
+        <div class="row"><span class="ic" data-ic="breaker"></span><span class="tx"><b>Speed breaker.</b> Hop over it.</span></div>
+        <div class="note">Both sit flat on the road with amber light around them. A hop clears them; so does a lane change.</div>
+      </div>
+      <div class="sec green">
+        <div class="secH"><span class="num">04</span><span class="lbl">GREEN GLOW - PASSENGERS</span></div>
+        <div class="row"><span class="ic" data-ic="rider"></span><span class="tx"><b>Passengers</b> wave at you with green light at their feet. Drive into one to pick them up.</span></div>
+        <div class="note">A pickup pays <b>₹10 to ₹30</b> in the first range and up to <b>₹70</b> in the last ones.</div>
+      </div>
+      <div class="sec">
+        <div class="secH"><span class="num">05</span><span class="lbl">A NEW RANGE EVERY 200 M</span></div>
+        <div class="note">Every 200 m the city changes: new colour, new light, faster traffic and more of it. Eight ranges, Midday Highway to Green Fields, the eighth the hardest, then they cycle round again.</div>
+        <div class="note">The speaker at the top mutes the sound. Best distance and best earnings are saved on this phone.</div>
+      </div>
+    </div>
+    <div class="rFoot">
+      <button id="startBtn" class="btn">START</button>
+      <p class="best" id="bestStart"></p>
+    </div>
+  </div>
 </div>
 
 <div id="overScreen" class="overlay hide">
@@ -213,10 +284,12 @@ var G = {
   bannerT: 0,
   flash: 0,
   lastFree: 1,
-  best: 0
+  best: 0,
+  bestMoney: 0
 };
 
 try { G.best = parseFloat(localStorage.getItem('autowala_best') || '0') || 0; } catch (e) { G.best = 0; }
+try { G.bestMoney = parseInt(localStorage.getItem('autowala_best_money') || '0', 10) || 0; } catch (e) { G.bestMoney = 0; }
 
 var HOP_DUR = 0.62, HOP_H = 38;
 
@@ -334,6 +407,7 @@ function startGame(){
   for (var i = 0; i < 12; i++) seedDecor(-Math.random() * H);
   startScreen.classList.add('hide');
   overScreen.classList.add('hide');
+  document.getElementById('muteBtn').classList.remove('hide');
 }
 
 function moveLane(dir){
@@ -379,6 +453,10 @@ function endRun(){
     G.best = km;
     try { localStorage.setItem('autowala_best', String(km)); } catch (e) {}
   }
+  if (G.money > G.bestMoney){
+    G.bestMoney = G.money;
+    try { localStorage.setItem('autowala_best_money', String(G.money)); } catch (e) {}
+  }
   document.getElementById('ovKm').textContent = km.toFixed(1);
   document.getElementById('ovMoney').textContent = '₹' + G.money;
   document.getElementById('ovPax').textContent = G.pax;
@@ -386,7 +464,7 @@ function endRun(){
   document.getElementById('ovRange').textContent = 'Reached Range ' + (G.rangeIdx + 1) + ' - ' + pal().name;
   var line = 'I drove ' + km.toFixed(1) + ' km in Auto Wala, how far can you go? 🛺';
   document.getElementById('shareLine').textContent = line;
-  document.getElementById('bestOver').textContent = 'Best: ' + G.best.toFixed(1) + ' km';
+  document.getElementById('bestOver').textContent = bestLine();
   overScreen.classList.remove('hide');
   shareBtn.dataset.text = line;
 }
@@ -860,19 +938,6 @@ function pill(x, y, w, text, color){
   ctx.fillText(text, x + w / 2, y + 21);
 }
 
-function drawHint(){
-  if (G.state !== 'play' || G.distM > 90) return;
-  var a = Math.max(0, 1 - G.distM / 90) * 0.85;
-  ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(0,0,0,.5)';
-  rr(W / 2 - 158, H - 92, 316, 34, 12); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('◀ swipe ▶  change lane   •   tap = hop', W / 2, H - 74);
-  ctx.globalAlpha = 1;
-}
-
 function drawHUD(){
   var p = pal();
   var km = G.distM / 1000;
@@ -1142,7 +1207,6 @@ function render(){
   drawHUD();
   drawRangeToast();
   drawBanner();
-  drawHint();
 }
 
 /* ---------- loop ---------- */
@@ -1157,10 +1221,64 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 
+/* ---------- how-to-play icons: drawn with the same sprite code the game uses ---------- */
+function iconSpec(kind){
+  if (kind === 'auto') return { k: 'auto', lift: 0 };
+  if (kind === 'hop') return { k: 'auto', lift: 13 };
+  if (kind === 'rider') return { k: 'rider' };
+  return { k: 'obs', type: kind };
+}
+
+function paintIcon(span, kind){
+  var S = 36, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  var c = document.createElement('canvas');
+  c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
+  c.style.width = S + 'px'; c.style.height = S + 'px';
+  span.appendChild(c);
+  var spec = iconSpec(kind), old = ctx, ic = c.getContext('2d');
+  ctx = ic;
+  var mid = S / 2 * dpr;
+  function put(s){ ctx.setTransform(s, 0, 0, s, mid, mid); }
+  if (spec.k === 'auto'){
+    put(0.52 * dpr);
+    drawAuto(0, 0, spec.lift, 0);
+  } else if (spec.k === 'rider'){
+    put(0.55 * dpr);
+    drawRider({ x: 0, y: 0, wob: 1.1, got: false });
+    markRider({ x: 0, y: 0, wob: 1.1 });
+  } else {
+    var d = T[spec.type];
+    var s = d.ground ? Math.min(0.6, (S - 18) / d.w, (S - 6) / d.h)
+                     : Math.min(0.6, (S - 8) / d.w, (S - 10) / d.h);
+    put(s * dpr);
+    if (d.ground){
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#6f6f68';
+      rr(1, 1, S - 2, S - 2, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.07)';
+      rr(1, 1, S - 2, (S - 2) / 2, 7); ctx.fill();
+      put(s * dpr);
+    }
+    var o = { type: spec.type, x: 0, y: 0, w: d.w, h: d.h, ground: d.ground, wob: 1.1 };
+    if (d.ground){ markHop(o); drawObstacle(o); }
+    else { drawObstacle(o); markDeadly(o); }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx = old;
+}
+
+function bestLine(){
+  if (G.best <= 0 && G.bestMoney <= 0) return 'No runs yet - take it for a spin';
+  return 'Best: ' + G.best.toFixed(1) + ' km  \u00b7  \u20b9' + G.bestMoney;
+}
+
+var icEls = document.querySelectorAll('[data-ic]');
+for (var ii = 0; ii < icEls.length; ii++) paintIcon(icEls[ii], icEls[ii].getAttribute('data-ic'));
+
 /* ---------- boot ---------- */
 for (var di = 0; di < 14; di++) seedDecor(rnd(-H, H));
-document.getElementById('bestStart').textContent = G.best > 0 ? ('Best: ' + G.best.toFixed(1) + ' km') : 'No runs yet - take it for a spin';
-document.getElementById('bestOver').textContent = 'Best: ' + G.best.toFixed(1) + ' km';
+document.getElementById('bestStart').textContent = bestLine();
+document.getElementById('bestOver').textContent = bestLine();
 
 window.__AW = {
   info: function(){
