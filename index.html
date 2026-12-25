@@ -43,7 +43,7 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
   <div class="badge">🛺</div>
   <h1>AUTO WALA</h1>
   <p class="sub">3 lanes. Swipe left / right. Tap to hop.</p>
-  <p class="hint">Dodge trucks, scooters, cows, potholes, speed breakers and traffic cops.<br>Pick up passengers. Earn cash.<br>Every 2 km the city changes and the traffic gets meaner.</p>
+  <p class="hint">Red means you cannot jump it. Amber means hop over it. Green is a passenger to pick up.<br>Every 200 m the city changes and the traffic gets meaner.</p>
   <button id="startBtn" class="btn">START</button>
   <p class="best" id="bestStart"></p>
 </div>
@@ -111,7 +111,7 @@ var T = {
 };
 
 /* ---------- ranges: every 2 km a new range, harder and with its own look ---------- */
-var RANGE_LEN = 2000;
+var RANGE_LEN = 200;
 
 var MIX = [
   { pothole: 0.32, breaker: 0.26, truck: 0.14, scooter: 0.16, cow: 0.10, police: 0.02 },
@@ -152,23 +152,38 @@ var PAL = [
     ground: ['#1d3a36', '#274a44', '#122724'], road: '#2a333a', kerb: ['#d8f0ea', '#1f8a7a'],
     dash: 'rgba(210,255,245,.7)', trunk: '#3a4a34', leaf1: '#1f6b52', leaf2: '#2e8a63',
     bush: '#1f5c46', hut: '#5c6a52', hutRoof: '#36422f', pole: '#1d2624', lamp: '#c8ffe8',
-    hoard: ['#2e8a63', '#3f7fb0', '#7a5fb0'], kinds: ['tree', 'bush', 'pole', 'tree', 'hoarding', 'hut'] }
+    hoard: ['#2e8a63', '#3f7fb0', '#7a5fb0'], kinds: ['tree', 'bush', 'pole', 'tree', 'hoarding', 'hut'] },
+  { name: 'Sunrise Bypass', accent: '#ff7bd5', fog: 'rgba(46,18,40,',
+    ground: ['#4a2b4a', '#5c3557', '#341d33'], road: '#3d3340', kerb: ['#ffd9f2', '#a0347a'],
+    dash: 'rgba(255,225,245,.72)', trunk: '#4a3040', leaf1: '#6b3a63', leaf2: '#8a4a7d',
+    bush: '#57324f', hut: '#7a4a63', hutRoof: '#4a2c3d', pole: '#2b1f2a', lamp: '#ffd9f0',
+    hoard: ['#c03a8a', '#7a4fd6', '#e0663a'], kinds: ['hoarding', 'tree', 'pole', 'bush', 'hoarding', 'hut'] },
+  { name: 'Winter Fog', accent: '#cfe6ff', fog: 'rgba(30,34,40,',
+    ground: ['#4a5058', '#565d66', '#3a4048'], road: '#3a4048', kerb: ['#f0f4f8', '#5b6b7a'],
+    dash: 'rgba(240,248,255,.7)', trunk: '#3d4248', leaf1: '#4f6b63', leaf2: '#63798a',
+    bush: '#48585c', hut: '#5c6068', hutRoof: '#3c4048', pole: '#262a30', lamp: '#eaf4ff',
+    hoard: ['#5b6b7a', '#7a6a8a', '#4a7a7a'], kinds: ['pole', 'tree', 'hoarding', 'bush', 'pole', 'hut'] }
 ];
 
 function pal(){ return PAL[G.rangeIdx % PAL.length]; }
 
+function mixFor(k){
+  var t = Math.min(k / 12, 1), a = MIX[0], b = MIX[5], m = {};
+  for (var key in a) m[key] = a[key] + (b[key] - a[key]) * t;
+  return m;
+}
+
 function diffFor(i){
-  var k = Math.min(i, 5);
+  var k = Math.min(i, 20);
   return {
-    speedBase: 300 + 38 * k,
-    speedMax: 545 + 14 * k,
-    speedRamp: 0.10,
-    spawnFrom: Math.max(1.32 - 0.11 * k, 0.82),
-    spawnTo: Math.max(0.98 - 0.055 * k, 0.68),
-    twoChance: Math.min(0.42 + 0.06 * k, 0.68),
-    scooterMul: Math.min(1.20 + 0.025 * k, 1.34),
-    cashBonus: 4 * k,
-    mix: MIX[k]
+    speedBase: Math.min(300 + 16 * k, 610),
+    speedRamp: 0.25,
+    spawnFrom: Math.max(1.32 - 0.035 * k, 0.86),
+    spawnTo: Math.max(0.98 - 0.025 * k, 0.70),
+    twoChance: Math.min(0.42 + 0.02 * k, 0.66),
+    scooterMul: Math.min(1.20 + 0.01 * k, 1.34),
+    cashBonus: Math.min(2 * k, 40),
+    mix: mixFor(k)
   };
 }
 
@@ -348,8 +363,8 @@ function crash(o){
 
 function rangeUp(ri){
   G.rangeIdx = ri;
-  G.rangeT = 2.8;
-  G.flash = 0.6;
+  G.rangeT = 1.15;
+  G.flash = 0.35;
   G.spawnTimer = Math.max(G.spawnTimer, 0.55);
   sfxRange();
 }
@@ -392,7 +407,7 @@ function update(dt){
   }
 
   var d = diffFor(G.rangeIdx);
-  G.speed = Math.min(d.speedBase + (G.distM % RANGE_LEN) * d.speedRamp, d.speedMax);
+  G.speed = Math.min(d.speedBase + (G.distM % RANGE_LEN) * d.speedRamp, d.speedBase + 50);
   var pxSpeed = G.speed;
 
   G.distM += (G.speed / 20) * dt;
@@ -887,7 +902,7 @@ function drawHUD(){
   ctx.fillStyle = 'rgba(255,255,255,.66)';
   ctx.font = 'bold 10px system-ui,sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText('next in ' + (leftM / 1000).toFixed(2) + ' km', 18, 96);
+  ctx.fillText('next in ' + Math.round(leftM) + ' m', 18, 96);
 
   if (G.state === 'play' || G.state === 'crash'){
     ctx.fillStyle = 'rgba(255,255,255,.5)';
@@ -904,30 +919,60 @@ function drawHUD(){
   ctx.fillText('\u20b9' + G.money, W - 12 - 48, 33);
 }
 
-var QUIPS = ['traffic is getting meaner', 'new streets, same auto', 'hold on tight', 'watch the gaps', 'no stopping now'];
-
-function drawRangeBanner(){
+function drawRangeToast(){
   if (G.rangeT <= 0) return;
   var p = pal();
-  var t = 2.8 - G.rangeT;
-  var a = G.rangeT < 0.6 ? G.rangeT / 0.6 : Math.min(1, t / 0.35);
-  var yy = 200 + (1 - Math.min(1, t / 0.35)) * 16;
+  var dur = 1.15, t = dur - G.rangeT;
+  var a = G.rangeT < 0.25 ? G.rangeT / 0.25 : Math.min(1, t / 0.12);
+  var yy = 140 - (1 - Math.min(1, t / 0.12)) * 8;
   ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(0,0,0,.66)';
-  rr(W / 2 - 132, yy, 264, 88, 16); ctx.fill();
-  ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
-  rr(W / 2 - 132, yy, 264, 88, 16); ctx.stroke();
+  ctx.fillStyle = 'rgba(8,10,8,.8)';
+  rr(W / 2 - 106, yy, 212, 30, 15); ctx.fill();
+  ctx.strokeStyle = p.accent; ctx.lineWidth = 1.5;
+  rr(W / 2 - 106, yy, 212, 30, 15); ctx.stroke();
   ctx.fillStyle = p.accent;
-  ctx.font = 'bold 29px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.font = 'bold 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('RANGE ' + (G.rangeIdx + 1), W / 2, yy + 31);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 16px system-ui,sans-serif';
-  ctx.fillText(p.name, W / 2, yy + 56);
-  ctx.fillStyle = 'rgba(255,255,255,.72)';
-  ctx.font = 'bold 11px system-ui,sans-serif';
-  ctx.fillText(QUIPS[G.rangeIdx % QUIPS.length], W / 2, yy + 75);
+  ctx.fillText('RANGE ' + (G.rangeIdx + 1) + '  ' + p.name, W / 2, yy + 16);
   ctx.globalAlpha = 1;
+}
+
+/* ---------- danger markers: red = cannot jump, amber = hop it, green = passenger ---------- */
+function markDeadly(o){
+  var w = o.w, h = o.h, x = o.x, y = o.y;
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = '#ff3b3b';
+  ctx.beginPath(); ctx.ellipse(x, y + h / 2 + 3, w / 2 + 7, 8, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(255,72,72,.85)';
+  ctx.lineWidth = 2;
+  rr(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, 9); ctx.stroke();
+  var cy = y - h / 2 - 17;
+  ctx.fillStyle = 'rgba(255,72,72,.95)';
+  ctx.beginPath();
+  ctx.moveTo(x - 8, cy - 5); ctx.lineTo(x + 8, cy - 5); ctx.lineTo(x, cy + 5);
+  ctx.closePath(); ctx.fill();
+}
+
+function markHop(o){
+  ctx.strokeStyle = 'rgba(255,176,32,.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 + 5, o.h / 2 + 4, 0, 0, 6.283); ctx.stroke();
+  var cy = o.y - o.h / 2 - 15;
+  ctx.fillStyle = 'rgba(255,176,32,.95)';
+  ctx.beginPath();
+  ctx.moveTo(o.x - 8, cy + 5); ctx.lineTo(o.x + 8, cy + 5); ctx.lineTo(o.x, cy - 5);
+  ctx.closePath(); ctx.fill();
+}
+
+function markRider(r){
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = '#38e07a';
+  ctx.beginPath(); ctx.ellipse(r.x, r.y + 20, 20, 8, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(64,230,120,.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(r.x, r.y, 19, 25, 0, 0, 6.283); ctx.stroke();
 }
 
 function drawParts(){
@@ -966,14 +1011,14 @@ function render(){
   var i, o;
   for (i = 0; i < G.obstacles.length; i++){
     o = G.obstacles[i];
-    if (o.ground) drawObstacle(o);
+    if (o.ground){ drawObstacle(o); markHop(o); }
   }
   var tall = [];
   for (i = 0; i < G.obstacles.length; i++) if (!G.obstacles[i].ground) tall.push(G.obstacles[i]);
   tall.sort(function(a, b){ return a.y - b.y; });
-  for (i = 0; i < tall.length; i++) drawObstacle(tall[i]);
+  for (i = 0; i < tall.length; i++){ drawObstacle(tall[i]); markDeadly(tall[i]); }
 
-  for (i = 0; i < G.riders.length; i++) drawRider(G.riders[i]);
+  for (i = 0; i < G.riders.length; i++){ drawRider(G.riders[i]); markRider(G.riders[i]); }
 
   var hopH = G.hopT >= 0 ? Math.sin(Math.PI * (G.hopT / HOP_DUR)) * HOP_H : 0;
   ctx.save();
@@ -1007,7 +1052,7 @@ function render(){
   }
 
   drawHUD();
-  drawRangeBanner();
+  drawRangeToast();
   drawHint();
 }
 
