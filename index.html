@@ -858,35 +858,50 @@ function drawHUD(){
   var p = pal();
   var km = G.distM / 1000;
   var dTxt = G.distM < 1000 ? Math.round(G.distM) + ' m' : km.toFixed(1) + ' km';
-  pill(12, 14, 108, dTxt, '#ffffff');
-  pill(W - 12 - 96, 14, 96, '₹' + G.money, '#ffd400');
 
-  // range chip
-  ctx.fillStyle = 'rgba(0,0,0,.5)';
-  rr(12, 62, 108, 30, 10); ctx.fill();
-  ctx.fillStyle = p.accent;
-  ctx.font = 'bold 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  // left panel: one opaque card so road objects never bleed through
+  ctx.fillStyle = 'rgba(8,10,8,.82)';
+  rr(10, 12, 118, 118, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.09)';
+  ctx.lineWidth = 1;
+  rr(10.5, 12.5, 117, 117, 16); ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 21px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('RANGE ' + (G.rangeIdx + 1), 66, 78);
+  ctx.fillText(dTxt, 69, 38);
 
-  // progress to the next range
-  var prog = (G.distM % RANGE_LEN) / RANGE_LEN;
-  ctx.fillStyle = 'rgba(0,0,0,.45)';
-  rr(12, 98, 108, 5, 2.5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.08)';
+  rr(18, 52, 102, 24, 8); ctx.fill();
   ctx.fillStyle = p.accent;
-  rr(12, 98, Math.max(4, 108 * prog), 5, 2.5); ctx.fill();
+  ctx.font = 'bold 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.fillText('RANGE ' + (G.rangeIdx + 1), 69, 64);
+
+  var prog = (G.distM % RANGE_LEN) / RANGE_LEN;
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  rr(18, 82, 102, 5, 2.5); ctx.fill();
+  ctx.fillStyle = p.accent;
+  rr(18, 82, Math.max(4, 102 * prog), 5, 2.5); ctx.fill();
+
   var leftM = RANGE_LEN - (G.distM % RANGE_LEN);
-  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.fillStyle = 'rgba(255,255,255,.66)';
   ctx.font = 'bold 10px system-ui,sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('next range in ' + (leftM / 1000).toFixed(2) + ' km', 12, 108);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('next in ' + (leftM / 1000).toFixed(2) + ' km', 18, 96);
 
   if (G.state === 'play' || G.state === 'crash'){
-    ctx.fillStyle = 'rgba(255,255,255,.42)';
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
     ctx.font = 'bold 11px system-ui,sans-serif';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(Math.round(G.speed / 20 * 3.6) + ' km/h', 12, 124);
+    ctx.fillText(Math.round(G.speed / 20 * 3.6) + ' km/h', 18, 113);
   }
+
+  // money, opaque card
+  ctx.fillStyle = 'rgba(8,10,8,.82)';
+  rr(W - 12 - 96, 12, 96, 40, 13); ctx.fill();
+  ctx.fillStyle = '#ffd400';
+  ctx.font = 'bold 21px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('\u20b9' + G.money, W - 12 - 48, 33);
 }
 
 var QUIPS = ['traffic is getting meaner', 'new streets, same auto', 'hold on tight', 'watch the gaps', 'no stopping now'];
