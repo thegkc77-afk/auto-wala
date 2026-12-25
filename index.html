@@ -43,7 +43,7 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
   <div class="badge">🛺</div>
   <h1>AUTO WALA</h1>
   <p class="sub">3 lanes. Swipe left / right. Tap to hop.</p>
-  <p class="hint">Red means you cannot jump it. Amber means hop over it. Green is a passenger to pick up.<br>Every 200 m the city changes and the traffic gets meaner.</p>
+  <p class="hint">Dodge the traffic. Hop the potholes and speed breakers. Pick up passengers.<br>Every 200 m the city changes and the traffic gets meaner.</p>
   <button id="startBtn" class="btn">START</button>
   <p class="best" id="bestStart"></p>
 </div>
@@ -941,62 +941,59 @@ function drawRangeToast(){
   ctx.globalAlpha = 1;
 }
 
-/* ---------- danger markers: red X = kills you, amber arrow = hop it, green person = pick up ---------- */
-function badge(x, y, kind){
-  ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.283);
-  ctx.fillStyle = kind === 'x' ? '#ff2f2f' : (kind === 'up' ? '#ffb020' : '#22d46a');
-  ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = '#0b0b0d'; ctx.stroke();
-  if (kind === 'x'){
-    ctx.lineWidth = 2.8; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x - 4.6, y - 4.6); ctx.lineTo(x + 4.6, y + 4.6);
-    ctx.moveTo(x + 4.6, y - 4.6); ctx.lineTo(x - 4.6, y + 4.6);
-    ctx.stroke();
-  } else if (kind === 'up'){
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(x, y - 6.5); ctx.lineTo(x + 6, y + 1); ctx.lineTo(x + 2.3, y + 1);
-    ctx.lineTo(x + 2.3, y + 6.5); ctx.lineTo(x - 2.3, y + 6.5); ctx.lineTo(x - 2.3, y + 1);
-    ctx.lineTo(x - 6, y + 1); ctx.closePath(); ctx.fill();
-  } else {
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(x, y - 3.6, 3.1, 0, 6.283); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x - 4.8, y + 6.2); ctx.lineTo(x - 3.1, y - 0.4);
-    ctx.lineTo(x + 3.1, y - 0.4); ctx.lineTo(x + 4.8, y + 6.2);
-    ctx.closePath(); ctx.fill();
-  }
+/* ---------- readability without words: red rim = kills you, amber underglow = hop it, green glow = pick up ---------- */
+function rim(x, y, w, h, r, col, lw){
+  ctx.lineWidth = lw + 2.5;
+  ctx.strokeStyle = 'rgba(8,8,10,.75)';
+  rr(x - 1.25, y - 1.25, w + 2.5, h + 2.5, r + 1); ctx.stroke();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = col;
+  rr(x, y, w, h, r); ctx.stroke();
 }
 
 function markDeadly(o){
-  var w = o.w, h = o.h, x = o.x, y = o.y;
-  ctx.globalAlpha = 0.16;
-  ctx.fillStyle = '#ff2f2f';
-  ctx.beginPath(); ctx.ellipse(x, y + h / 2 + 3, w / 2 + 7, 8, 0, 0, 6.283); ctx.fill();
+  var t = performance.now() / 1000;
+  var pulse = 0.62 + 0.38 * Math.sin(t * 6 + o.wob);
+  var x = o.x, y = o.y, w = o.w, h = o.h;
+  // red pool of light under the block
+  ctx.globalAlpha = 0.30 * pulse;
+  ctx.fillStyle = '#ff2020';
+  ctx.beginPath(); ctx.ellipse(x, y + h / 2 + 2, w / 2 + 12, 10, 0, 0, 6.283); ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(255,47,47,.95)';
-  ctx.lineWidth = 3;
-  rr(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, 9); ctx.stroke();
-  badge(x, y - h / 2 - 2, 'x');
+  // pulsing red rim, dark keyline behind it so it reads on bright palettes
+  ctx.globalAlpha = 0.75 + 0.25 * pulse;
+  rim(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, 10, '#ff2222', 3.5);
+  ctx.globalAlpha = 1;
 }
 
 function markHop(o){
-  ctx.strokeStyle = 'rgba(255,176,32,.95)';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 + 5, o.h / 2 + 4, 0, 0, 6.283); ctx.stroke();
-  badge(o.x, o.y - o.h / 2 - 2, 'up');
+  var t = performance.now() / 1000;
+  var pulse = 0.7 + 0.3 * Math.sin(t * 5 + o.wob);
+  // flat amber underglow: light spilling on the road, not a marker
+  ctx.globalAlpha = 0.34 * pulse;
+  ctx.fillStyle = '#ffa000';
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 + 13, o.h / 2 + 9, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = '#ffc23a';
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 + 2, o.h / 2 + 2, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,170,0,.85)';
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 + 4, o.h / 2 + 3, 0, 0, 6.283); ctx.stroke();
 }
 
 function markRider(r){
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = '#22d46a';
-  ctx.beginPath(); ctx.ellipse(r.x, r.y + 20, 20, 8, 0, 0, 6.283); ctx.fill();
+  var t = performance.now() / 1000;
+  var pulse = 0.68 + 0.32 * Math.sin(t * 5 + r.wob);
+  ctx.globalAlpha = 0.40 * pulse;
+  ctx.fillStyle = '#25d96b';
+  ctx.beginPath(); ctx.ellipse(r.x, r.y + 21, 23, 10, 0, 0, 6.283); ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(34,212,106,.9)';
-  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.8 + 0.2 * pulse;
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = 'rgba(60,240,130,.95)';
   ctx.beginPath(); ctx.ellipse(r.x, r.y, 19, 25, 0, 0, 6.283); ctx.stroke();
-  badge(r.x + 18, r.y - 20, 'person');
+  ctx.globalAlpha = 1;
 }
 
 /* ---------- per-range atmosphere ---------- */
