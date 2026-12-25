@@ -38,14 +38,13 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 /* ---------- how to play ---------- */
 .overlay.rules{padding:0;justify-content:flex-start;background:#0a0c09;overflow:hidden}
 #bgScene{position:absolute;inset:0;width:100%;height:100%;opacity:.9;filter:blur(2px) saturate(.95) brightness(1.05);pointer-events:none}
-.rScrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,11,7,.16) 0%,rgba(8,11,7,.62) 38%,rgba(9,11,8,.93) 78%,#090b08 100%)}
+.rScrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,11,7,.34) 0%,rgba(8,11,7,.68) 38%,rgba(9,11,8,.93) 78%,#090b08 100%)}
 .rWrap{position:relative;display:flex;flex-direction:column;width:100%;height:100%;max-width:430px;margin:0 auto}
-.hero{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 14px 0}
-.hero canvas{flex:0 0 auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
-.heroTxt{text-align:left}
-.heroKicker{font-size:9.5px;letter-spacing:4px;color:#ffd400;font-weight:900}
-.heroTitle{font-size:30px;line-height:.95;letter-spacing:.5px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55)}
-.heroFlav{margin-top:7px;font-size:12px;line-height:1.35;color:#c6cfbc;max-width:190px}
+.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(4px + env(safe-area-inset-top)) 14px 0}
+.hero canvas{display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
+.heroTitle{margin-top:2px;font-size:38px;line-height:1;letter-spacing:1.5px;font-weight:900;color:#ffd400;
+  -webkit-text-stroke:1.2px #16120a;text-shadow:0 3px 0 #6b5000,0 5px 0 #241a00,0 12px 22px rgba(0,0,0,.7)}
+.heroFlav{margin-top:6px;font-size:11.5px;line-height:1.3;color:#c6cfbc;text-align:center;max-width:300px}
 .rBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 13px 2px;text-align:left}
 .rBody::-webkit-scrollbar{width:0;height:0}
 .band{position:relative;border-radius:16px;padding:8px 10px 9px;margin-bottom:8px;overflow:hidden}
@@ -54,7 +53,7 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 .bandH .num{font-size:9.5px;font-weight:900;border-radius:5px;padding:2px 5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px}
 .cell{display:flex;align-items:center;gap:6px;min-width:0}
-.cell .ic{flex:0 0 auto;width:60px;height:60px;display:flex;align-items:center;justify-content:center}
+.cell .ic{flex:0 0 auto;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
 .cell .ic canvas{display:block}
 .cell .tx{font-size:13px;line-height:1.28;color:#ccd4c2;min-width:0}
 .cell.wide{grid-column:span 2}
@@ -80,6 +79,22 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 .rFoot{flex:0 0 auto;padding:6px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,11,8,0),#090b08 30%)}
 .rFoot .btn{width:100%;margin-top:0;padding:16px 0;font-size:20px;letter-spacing:3px;border-radius:18px}
 .rFoot .best{margin-top:6px}
+@keyframes driveIn{from{transform:translate(-150px,54px) rotate(-7deg);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
+@keyframes wordIn{from{transform:scale(.82);opacity:0}65%{transform:scale(1.05);opacity:1}to{transform:scale(1);opacity:1}}
+@keyframes riseIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.rWrap.splash .hero canvas{animation:driveIn .78s cubic-bezier(.18,.82,.24,1) both}
+.rWrap.splash .heroTitle{animation:wordIn .52s cubic-bezier(.2,.9,.3,1.25) .34s both}
+.rWrap.splash .heroFlav{animation:riseIn .34s ease-out .62s both}
+.rWrap.splash .band{animation:riseIn .42s ease-out both}
+.rWrap.splash .band:nth-child(1){animation-delay:.5s}
+.rWrap.splash .band:nth-child(2){animation-delay:.58s}
+.rWrap.splash .band:nth-child(3){animation-delay:.66s}
+.rWrap.splash .band:nth-child(4){animation-delay:.74s}
+.rWrap.splash .band:nth-child(5){animation-delay:.82s}
+.rWrap.splash-quick .hero canvas{animation:driveIn .3s ease-out both}
+.rWrap.splash-quick .heroTitle{animation:wordIn .26s ease-out .04s both}
+.rWrap.splash-quick .heroFlav{animation:riseIn .2s ease-out .06s both}
+.rWrap.splash-quick .band{animation:riseIn .2s ease-out both}
 
 /* ---------- in-run exit ---------- */
 #exitBtn{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;padding:0 16px;border:0;border-radius:21px;
@@ -100,46 +115,42 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
   <div class="rWrap">
     <div class="hero">
       <canvas id="heroAuto"></canvas>
-      <div class="heroTxt">
-        <div class="heroKicker">AUTO WALA</div>
-        <div class="heroTitle">HOW TO<br>PLAY</div>
-        <div class="heroFlav">Three lanes of city traffic. Go as far as you can.</div>
-      </div>
+      <div class="heroTitle">AUTO WALA</div>
+      <div class="heroFlav">Three lanes of city traffic. Go as far as you can.</div>
     </div>
     <div class="rBody">
       <div class="band grey">
         <div class="bandH"><span class="num">01</span>DRIVE</div>
         <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="auto" data-size="60"></span><div class="tx"><b>Three lanes</b>Swipe or arrow keys.</div></div>
-          <div class="cell"><span class="ic" data-ic="hop" data-size="60"></span><div class="tx"><b>Hop</b>Tap or space. 0.6 s in the air.</div></div>
+          <div class="cell"><span class="ic" data-ic="auto" data-size="56"></span><div class="tx"><b>Three lanes</b>Swipe or arrow keys.</div></div>
+          <div class="cell"><span class="ic" data-ic="hop" data-size="56"></span><div class="tx"><b>Hop</b>Tap or space. 0.6 s in the air.</div></div>
         </div>
       </div>
       <div class="band red">
         <div class="bandH"><span class="num">02</span>RED RIM - HITS END THE RUN</div>
         <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="truck" data-size="60"></span><div class="tx"><b>Truck</b>Too tall. Change lane.</div></div>
-          <div class="cell"><span class="ic" data-ic="scooter" data-size="60"></span><div class="tx"><b>Scooter</b>Fast and small.</div></div>
-          <div class="cell"><span class="ic" data-ic="cow" data-size="60"></span><div class="tx"><b>Cow</b>Never moves.</div></div>
-          <div class="cell"><span class="ic" data-ic="police" data-size="60"></span><div class="tx"><b>Cop</b>Stops the lane.</div></div>
+          <div class="cell"><span class="ic" data-ic="truck" data-size="56"></span><div class="tx"><b>Truck</b>Too tall. Change lane.</div></div>
+          <div class="cell"><span class="ic" data-ic="scooter" data-size="56"></span><div class="tx"><b>Scooter</b>Fast and small.</div></div>
+          <div class="cell"><span class="ic" data-ic="cow" data-size="56"></span><div class="tx"><b>Cow</b>Never moves.</div></div>
+          <div class="cell"><span class="ic" data-ic="police" data-size="56"></span><div class="tx"><b>Cop</b>Stops the lane.</div></div>
         </div>
       </div>
       <div class="band amber">
         <div class="bandH"><span class="num">03</span>AMBER GLOW - HOP IT</div>
         <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="pothole" data-size="60"></span><div class="tx"><b>Pothole</b>Hop over it.</div></div>
-          <div class="cell"><span class="ic" data-ic="breaker" data-size="60"></span><div class="tx"><b>Speed breaker</b>Hop over it.</div></div>
+          <div class="cell"><span class="ic" data-ic="pothole" data-size="56"></span><div class="tx"><b>Pothole</b>Hop over it.</div></div>
+          <div class="cell"><span class="ic" data-ic="breaker" data-size="56"></span><div class="tx"><b>Speed breaker</b>Hop over it.</div></div>
         </div>
       </div>
       <div class="band green">
         <div class="bandH"><span class="num">04</span>GREEN GLOW - PASSENGERS</div>
         <div class="grid2">
-          <div class="cell wide"><span class="ic" data-ic="rider" data-size="60"></span><div class="tx"><b>Pick them up</b>₹10 to ₹30 at the start, up to ₹70 later.</div></div>
+          <div class="cell wide"><span class="ic" data-ic="rider" data-size="56"></span><div class="tx"><b>Pick them up</b>₹10 to ₹30 at the start, up to ₹70 later.</div></div>
         </div>
       </div>
       <div class="band grey">
         <div class="bandH"><span class="num">05</span>EVERY 200 M</div>
-        <div class="line">New city and faster traffic, every 200 m.</div>
-        <div class="line">Eight ranges. The eighth is the worst.</div>
+        <div class="line">New city every 200 m. Eight ranges, the eighth is worst.</div>
         <div class="line">Speaker mutes sound. Best saved here.</div>
       </div>
     </div>
@@ -1313,14 +1324,22 @@ var icEls = document.querySelectorAll('[data-ic]');
 for (var ii = 0; ii < icEls.length; ii++) paintIcon(icEls[ii], icEls[ii].getAttribute('data-ic'));
 
 /* ---------- hero art and the faded scene behind the menu ---------- */
+var rWrap = document.querySelector('.rWrap');
+
+function playSplash(quick){
+  rWrap.classList.remove('splash', 'splash-quick');
+  void rWrap.offsetWidth;
+  rWrap.classList.add(quick ? 'splash-quick' : 'splash');
+}
+
 function drawHero(){
   var c = document.getElementById('heroAuto');
-  var dpr = Math.min(window.devicePixelRatio || 1, 3), S = 118;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3), S = 86;
   c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
   c.style.width = S + 'px'; c.style.height = S + 'px';
   var ic = c.getContext('2d'), old = ctx, mid = S / 2 * dpr;
   ctx = ic;
-  ctx.setTransform(1.62 * dpr, 0, 0, 1.62 * dpr, mid, mid + 4 * dpr);
+  ctx.setTransform(1.26 * dpr, 0, 0, 1.26 * dpr, mid, mid + 3 * dpr);
   drawAuto(0, 0, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx = old;
@@ -1367,6 +1386,7 @@ function exitToRules(){
   document.getElementById('muteBtn').classList.add('hide');
   resetExit();
   document.getElementById('bestStart').textContent = bestLine();
+  playSplash(true);
 }
 
 exitBtn.addEventListener('pointerdown', function(e){
@@ -1383,6 +1403,7 @@ document.getElementById('rulesBtn').addEventListener('click', function(){ exitTo
 /* ---------- boot ---------- */
 drawHero();
 drawBgScene();
+playSplash(false);
 for (var di = 0; di < 14; di++) seedDecor(rnd(-H, H));
 document.getElementById('bestStart').textContent = bestLine();
 document.getElementById('bestOver').textContent = bestLine();
