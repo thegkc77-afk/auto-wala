@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -42,22 +42,23 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 <div id="startScreen" class="overlay">
   <div class="badge">🛺</div>
   <h1>AUTO WALA</h1>
-  <p class="sub">3 lane. Swipe left / right. Tap to hop.</p>
-  <p class="hint">Truck, scooter, gaay, gaddha, speed breaker, police - sabse bacho.<br>Passenger uthao, paisa kamao.</p>
+  <p class="sub">3 lanes. Swipe left / right. Tap to hop.</p>
+  <p class="hint">Dodge trucks, scooters, cows, potholes, speed breakers and traffic cops.<br>Pick up passengers. Earn cash.<br>Every 2 km the city changes and the traffic gets meaner.</p>
   <button id="startBtn" class="btn">START</button>
   <p class="best" id="bestStart"></p>
 </div>
 
 <div id="overScreen" class="overlay hide">
-  <h2 id="overTitle">TAKKAR!</h2>
+  <h2 id="overTitle">CRASHED!</h2>
   <div class="stats">
-    <div><span id="ovKm">0.0</span><small>KM CHALA</small></div>
-    <div><span id="ovMoney">₹0</span><small>KAMAYE</small></div>
-    <div><span id="ovPax">0</span><small>SAWARI</small></div>
+    <div><span id="ovKm">0.0</span><small>KM DRIVEN</small></div>
+    <div><span id="ovMoney">₹0</span><small>EARNED</small></div>
+    <div><span id="ovPax">0</span><small>PASSENGERS</small></div>
   </div>
+  <p class="sub" id="ovRange"></p>
   <p class="share" id="shareLine"></p>
   <button id="shareBtn" class="btn">SHARE SCORE</button>
-  <button id="againBtn" class="btn ghost">PHIR KHELO</button>
+  <button id="againBtn" class="btn ghost">PLAY AGAIN</button>
   <p class="best" id="bestOver"></p>
 </div>
 
@@ -101,13 +102,75 @@ function playerY(){ return H - 150; }
 
 /* ---------- obstacle table ---------- */
 var T = {
-  pothole: { w: 58, h: 34, ground: true,  label: 'gaddha' },
-  breaker: { w: 86, h: 20, ground: true,  label: 'breaker' },
+  pothole: { w: 58, h: 34, ground: true,  label: 'pothole' },
+  breaker: { w: 86, h: 20, ground: true,  label: 'speed breaker' },
   truck:   { w: 74, h: 112, ground: false, label: 'truck' },
   scooter: { w: 38, h: 50, ground: false, label: 'scooter' },
-  cow:     { w: 66, h: 54, ground: false, label: 'gaay' },
-  police:  { w: 34, h: 46, ground: false, label: 'police' }
+  cow:     { w: 66, h: 54, ground: false, label: 'cow' },
+  police:  { w: 34, h: 46, ground: false, label: 'traffic cop' }
 };
+
+/* ---------- ranges: every 2 km a new range, harder and with its own look ---------- */
+var RANGE_LEN = 2000;
+
+var MIX = [
+  { pothole: 0.32, breaker: 0.26, truck: 0.14, scooter: 0.16, cow: 0.10, police: 0.02 },
+  { pothole: 0.24, breaker: 0.20, truck: 0.20, scooter: 0.20, cow: 0.11, police: 0.05 },
+  { pothole: 0.18, breaker: 0.16, truck: 0.22, scooter: 0.22, cow: 0.12, police: 0.10 },
+  { pothole: 0.14, breaker: 0.14, truck: 0.24, scooter: 0.24, cow: 0.12, police: 0.12 },
+  { pothole: 0.10, breaker: 0.12, truck: 0.26, scooter: 0.26, cow: 0.12, police: 0.14 },
+  { pothole: 0.08, breaker: 0.10, truck: 0.26, scooter: 0.28, cow: 0.12, police: 0.16 }
+];
+
+var PAL = [
+  { name: 'Old Town', accent: '#ffd400', fog: 'rgba(20,30,18,',
+    ground: ['#2b3a27', '#33452d', '#243020'], road: '#35353d', kerb: ['#e6e6e6', '#c0392b'],
+    dash: 'rgba(255,255,255,.7)', trunk: '#5b4224', leaf1: '#2f6b31', leaf2: '#3f8a3f',
+    bush: '#2b5c2b', hut: '#8a5a3b', hutRoof: '#5c3a24', pole: '#2b2b2b', lamp: '#ffe9a0',
+    hoard: ['#c0392b', '#2e86c1', '#8e44ad'], kinds: ['tree', 'tree', 'pole', 'hoarding', 'hut', 'bush'] },
+  { name: 'Market Road', accent: '#ffb020', fog: 'rgba(46,28,10,',
+    ground: ['#5a4423', '#6b5130', '#42311a'], road: '#4a4038', kerb: ['#f5e6c8', '#d4551f'],
+    dash: 'rgba(255,246,214,.72)', trunk: '#6b4a25', leaf1: '#7d8a2e', leaf2: '#9aa63a',
+    bush: '#6d7a2a', hut: '#a8703f', hutRoof: '#7a4a24', pole: '#3a3026', lamp: '#ffd98a',
+    hoard: ['#e67e22', '#d35400', '#b03a2e'], kinds: ['hoarding', 'hut', 'hut', 'pole', 'bush', 'hoarding'] },
+  { name: 'Dusk Highway', accent: '#7fd3ff', fog: 'rgba(18,22,44,',
+    ground: ['#2a2c46', '#353a5c', '#1d2036'], road: '#2e3240', kerb: ['#dfe6f5', '#3f6fa8'],
+    dash: 'rgba(226,240,255,.72)', trunk: '#4a3a2e', leaf1: '#2f4a5e', leaf2: '#3d6178',
+    bush: '#2a4250', hut: '#6a5340', hutRoof: '#42322a', pole: '#232633', lamp: '#bfe6ff',
+    hoard: ['#3f6fa8', '#7a4fa0', '#2e8b8b'], kinds: ['pole', 'pole', 'hoarding', 'tree', 'bush', 'hoarding'] },
+  { name: 'Night City', accent: '#39ffd0', fog: 'rgba(6,8,18,',
+    ground: ['#141a2b', '#1b2338', '#0d1120'], road: '#22252f', kerb: ['#cfd8e8', '#2b8ad6'],
+    dash: 'rgba(190,235,255,.78)', trunk: '#2e2a26', leaf1: '#1f3a33', leaf2: '#2a554a',
+    bush: '#1c3330', hut: '#4a3c34', hutRoof: '#2c2420', pole: '#151820', lamp: '#e8f6ff',
+    hoard: ['#00b8a9', '#8f4bd6', '#e0356b'], kinds: ['hoarding', 'pole', 'pole', 'bush', 'hoarding', 'tree'] },
+  { name: 'Rush Hour', accent: '#ff8a3d', fog: 'rgba(56,20,10,',
+    ground: ['#5c3220', '#6f3f28', '#43231a'], road: '#463a34', kerb: ['#ffe2b8', '#c93a1b'],
+    dash: 'rgba(255,235,200,.7)', trunk: '#5a3620', leaf1: '#6b4a22', leaf2: '#8a6329',
+    bush: '#5e4520', hut: '#94583a', hutRoof: '#653424', pole: '#33241c', lamp: '#ffcf8a',
+    hoard: ['#e04a1f', '#f0a020', '#a8241c'], kinds: ['hoarding', 'hut', 'pole', 'hoarding', 'bush', 'hut'] },
+  { name: 'Monsoon Alley', accent: '#a8ff5e', fog: 'rgba(10,30,30,',
+    ground: ['#1d3a36', '#274a44', '#122724'], road: '#2a333a', kerb: ['#d8f0ea', '#1f8a7a'],
+    dash: 'rgba(210,255,245,.7)', trunk: '#3a4a34', leaf1: '#1f6b52', leaf2: '#2e8a63',
+    bush: '#1f5c46', hut: '#5c6a52', hutRoof: '#36422f', pole: '#1d2624', lamp: '#c8ffe8',
+    hoard: ['#2e8a63', '#3f7fb0', '#7a5fb0'], kinds: ['tree', 'bush', 'pole', 'tree', 'hoarding', 'hut'] }
+];
+
+function pal(){ return PAL[G.rangeIdx % PAL.length]; }
+
+function diffFor(i){
+  var k = Math.min(i, 5);
+  return {
+    speedBase: 300 + 38 * k,
+    speedMax: 545 + 14 * k,
+    speedRamp: 0.10,
+    spawnFrom: Math.max(1.32 - 0.11 * k, 0.82),
+    spawnTo: Math.max(0.98 - 0.055 * k, 0.68),
+    twoChance: Math.min(0.42 + 0.06 * k, 0.68),
+    scooterMul: Math.min(1.20 + 0.025 * k, 1.34),
+    cashBonus: 4 * k,
+    mix: MIX[k]
+  };
+}
 
 /* ---------- state ---------- */
 var G = {
@@ -130,6 +193,10 @@ var G = {
   decor: [],
   dashY: 0,
   decorAcc: 0,
+  rangeIdx: 0,
+  rangeT: 0,
+  flash: 0,
+  lastFree: 1,
   best: 0
 };
 
@@ -176,17 +243,14 @@ function beep(freq, dur, type, vol, slideTo){
 function sfxPickup(){ beep(880, 0.09, 'triangle', 0.06); setTimeout(function(){ beep(1320, 0.12, 'triangle', 0.05); }, 70); }
 function sfxHop(){ beep(300, 0.08, 'sine', 0.05, 520); }
 function sfxCrash(){ beep(150, 0.28, 'sawtooth', 0.09, 55); }
+function sfxRange(){ beep(520, 0.1, 'square', 0.05); setTimeout(function(){ beep(780, 0.12, 'square', 0.05); }, 110); setTimeout(function(){ beep(1040, 0.2, 'square', 0.05); }, 230); }
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 
 /* ---------- spawning ---------- */
-function pickType(){
-  var r = Math.random();
-  if (r < 0.26) return 'pothole';
-  if (r < 0.44) return 'breaker';
-  if (r < 0.64) return 'truck';
-  if (r < 0.80) return 'scooter';
-  if (r < 0.92) return 'cow';
-  return 'police';
+function pickType(mix){
+  var r = Math.random(), acc = 0;
+  for (var k in mix){ acc += mix[k]; if (r < acc) return k; }
+  return 'pothole';
 }
 
 function addObstacle(lane, y, type){
@@ -200,14 +264,26 @@ function addRider(lane, y){
 
 var rowsSpawned = 0;
 function spawnRow(){
-  var y = -150;
+  var y = -150, d = diffFor(G.rangeIdx);
   rowsSpawned++;
-  var two = rowsSpawned > 2 && Math.random() < 0.44;
+  var two = rowsSpawned > 2 && Math.random() < d.twoChance;
   var order = [0, 1, 2];
   for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-  var blocked = order.slice(0, two ? 2 : 1);
-  var free = order.slice(two ? 2 : 1);
-  for (var k = 0; k < blocked.length; k++) addObstacle(blocked[k], y - k * 8, pickType());
+  var blocked, free;
+  if (two){
+    // fairness: the one free lane stays within one lane of the last row's free lane
+    var ok = [];
+    for (var c = G.lastFree - 1; c <= G.lastFree + 1; c++) if (c >= 0 && c <= 2) ok.push(c);
+    var fl = ok[Math.floor(Math.random() * ok.length)];
+    blocked = [];
+    for (var b2 = 0; b2 < 3; b2++) if (b2 !== fl) blocked.push(b2);
+    free = [fl];
+  } else {
+    blocked = order.slice(0, 1);
+    free = order.slice(1);
+  }
+  G.lastFree = free[0];
+  for (var k = 0; k < blocked.length; k++) addObstacle(blocked[k], y - k * 8, pickType(d.mix));
   if (Math.random() < 0.5){
     addRider(free[Math.floor(Math.random() * free.length)], y - 96);
   }
@@ -228,6 +304,10 @@ function startGame(){
   G.crashT = 0;
   G.crashRot = 0;
   G.spawnTimer = 1.05;
+  G.rangeIdx = 0;
+  G.rangeT = 0;
+  G.flash = 0;
+  G.lastFree = 1;
   rowsSpawned = 0;
   G.obstacles.length = 0;
   G.riders.length = 0;
@@ -266,6 +346,14 @@ function crash(o){
   if (navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
 }
 
+function rangeUp(ri){
+  G.rangeIdx = ri;
+  G.rangeT = 2.8;
+  G.flash = 0.6;
+  G.spawnTimer = Math.max(G.spawnTimer, 0.55);
+  sfxRange();
+}
+
 function endRun(){
   G.state = 'over';
   var km = Math.max(0.1, G.distM / 1000);
@@ -276,8 +364,9 @@ function endRun(){
   document.getElementById('ovKm').textContent = km.toFixed(1);
   document.getElementById('ovMoney').textContent = '₹' + G.money;
   document.getElementById('ovPax').textContent = G.pax;
-  document.getElementById('overTitle').textContent = G.money >= 100 ? 'MAST CHALAYA!' : 'TAKKAR!';
-  var line = 'main ' + km.toFixed(1) + ' km chala, tu kitna? 🛺';
+  document.getElementById('overTitle').textContent = G.money >= 100 ? 'SMOOTH RUN!' : 'CRASHED!';
+  document.getElementById('ovRange').textContent = 'Reached Range ' + (G.rangeIdx + 1) + ' - ' + pal().name;
+  var line = 'I drove ' + km.toFixed(1) + ' km in Auto Wala, how far can you go? 🛺';
   document.getElementById('shareLine').textContent = line;
   document.getElementById('bestOver').textContent = 'Best: ' + G.best.toFixed(1) + ' km';
   overScreen.classList.remove('hide');
@@ -287,6 +376,8 @@ function endRun(){
 /* ---------- update ---------- */
 function update(dt){
   G.shake = Math.max(0, G.shake - dt * 2.6);
+  G.rangeT = Math.max(0, G.rangeT - dt);
+  G.flash = Math.max(0, G.flash - dt * 1.7);
 
   if (G.state === 'crash'){
     G.crashT += dt;
@@ -300,10 +391,13 @@ function update(dt){
     return;
   }
 
-  G.speed = 300 + Math.min(G.distM * 0.16, 235);
+  var d = diffFor(G.rangeIdx);
+  G.speed = Math.min(d.speedBase + (G.distM % RANGE_LEN) * d.speedRamp, d.speedMax);
   var pxSpeed = G.speed;
 
   G.distM += (G.speed / 20) * dt;
+  var ri = Math.floor(G.distM / RANGE_LEN);
+  if (ri > G.rangeIdx){ rangeUp(ri); d = diffFor(G.rangeIdx); }
   G.dashY = (G.dashY + pxSpeed * dt) % 56;
 
   // lane slide
@@ -329,7 +423,8 @@ function update(dt){
   G.spawnTimer -= dt;
   if (G.spawnTimer <= 0){
     spawnRow();
-    G.spawnTimer = clamp(1.38 - G.distM * 0.00006, 0.78, 1.38);
+    var prog = (G.distM % RANGE_LEN) / RANGE_LEN;
+    G.spawnTimer = d.spawnFrom + (d.spawnTo - d.spawnFrom) * prog;
   }
 
   var py = playerY();
@@ -338,7 +433,7 @@ function update(dt){
   // obstacles
   for (var a = G.obstacles.length - 1; a >= 0; a--){
     var o = G.obstacles[a];
-    o.y += pxSpeed * dt * (o.type === 'scooter' ? 1.22 : 1);
+    o.y += pxSpeed * dt * (o.type === 'scooter' ? d.scooterMul : 1);
     if (o.y > H + 170){ G.obstacles.splice(a, 1); continue; }
 
     var dx = Math.abs(o.x - G.px);
@@ -357,7 +452,7 @@ function update(dt){
     if (r.y > H + 140){ G.riders.splice(b, 1); continue; }
     if (!r.got && Math.abs(r.x - G.px) < 40 && Math.abs(r.y - py) < 46){
       r.got = true;
-      var cash = 10 + Math.floor(Math.random() * 21);
+      var cash = 10 + Math.floor(Math.random() * 21) + d.cashBonus;
       G.money += cash;
       G.pax += 1;
       sfxPickup();
@@ -435,7 +530,7 @@ document.addEventListener('visibilitychange', function(){ last = 0; });
 
 /* ---------- scenery ---------- */
 function seedDecor(y){
-  var kinds = ['tree', 'tree', 'pole', 'hoarding', 'hut', 'bush'];
+  var kinds = pal().kinds;
   G.decor.push({
     y: y,
     side: Math.random() < 0.5 ? -1 : 1,
@@ -446,42 +541,42 @@ function seedDecor(y){
 }
 
 function drawDecor(){
+  var p = pal();
   for (var i = 0; i < G.decor.length; i++){
     var d = G.decor[i];
     var x = d.side < 0 ? (10 + (i % 3) * 8) : (330 + (i % 2) * 8);
     var y = d.y, s = d.s;
     if (y < -90 || y > H + 90) continue;
     if (d.kind === 'tree'){
-      ctx.fillStyle = '#5b4224';
+      ctx.fillStyle = p.trunk;
       ctx.fillRect(x - 2.5, y + 2, 5, 16);
-      ctx.fillStyle = '#2f6b31';
+      ctx.fillStyle = p.leaf1;
       ctx.beginPath(); ctx.arc(x, y - 6 * s, 13 * s, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#3f8a3f';
+      ctx.fillStyle = p.leaf2;
       ctx.beginPath(); ctx.arc(x - 4 * s, y - 11 * s, 8 * s, 0, 6.283); ctx.fill();
     } else if (d.kind === 'pole'){
-      ctx.fillStyle = '#2b2b2b';
+      ctx.fillStyle = p.pole;
       ctx.fillRect(x - 1.5, y - 6, 3, 30);
-      ctx.fillStyle = '#ffe9a0';
+      ctx.fillStyle = p.lamp;
       ctx.beginPath(); ctx.arc(x, y - 8, 3.2, 0, 6.283); ctx.fill();
     } else if (d.kind === 'hoarding'){
-      var cols = ['#c0392b', '#2e86c1', '#8e44ad'];
-      ctx.fillStyle = '#4a4a4a';
+      ctx.fillStyle = p.pole;
       ctx.fillRect(x - 1.5, y + 26, 3, 12);
       ctx.fillRect(x + 27, y + 26, 3, 12);
-      ctx.fillStyle = cols[d.v % 3];
+      ctx.fillStyle = p.hoard[d.v % 3];
       ctx.fillRect(x, y, 30, 30);
       ctx.fillStyle = 'rgba(255,255,255,.75)';
       ctx.fillRect(x + 5, y + 7, 20, 3);
       ctx.fillRect(x + 5, y + 14, 14, 3);
     } else if (d.kind === 'hut'){
-      ctx.fillStyle = '#8a5a3b';
+      ctx.fillStyle = p.hut;
       ctx.fillRect(x, y + 8, 26, 18);
-      ctx.fillStyle = '#5c3a24';
+      ctx.fillStyle = p.hutRoof;
       ctx.beginPath();
       ctx.moveTo(x - 4, y + 9); ctx.lineTo(x + 13, y - 6); ctx.lineTo(x + 30, y + 9);
       ctx.closePath(); ctx.fill();
     } else {
-      ctx.fillStyle = '#2b5c2b';
+      ctx.fillStyle = p.bush;
       ctx.beginPath(); ctx.arc(x + 3, y, 8, 0, 6.283); ctx.fill();
       ctx.beginPath(); ctx.arc(x + 12, y + 2, 6, 0, 6.283); ctx.fill();
     }
@@ -490,22 +585,24 @@ function drawDecor(){
 
 /* ---------- road ---------- */
 function drawGround(){
+  var p = pal();
   var g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#2b3a27');
-  g.addColorStop(0.5, '#33452d');
-  g.addColorStop(1, '#243020');
+  g.addColorStop(0, p.ground[0]);
+  g.addColorStop(0.5, p.ground[1]);
+  g.addColorStop(1, p.ground[2]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 }
 
 function drawRoad(){
-  ctx.fillStyle = '#35353d';
+  var p = pal();
+  ctx.fillStyle = p.road;
   ctx.fillRect(ROAD_L, 0, ROAD_R - ROAD_L, H);
 
   // kerb stripes
   var kOff = (G.dashY * 1.4) % 40;
   for (var y = -40 + kOff; y < H + 40; y += 40){
-    var c = (Math.floor((y + 40) / 40) % 2 === 0) ? '#e6e6e6' : '#c0392b';
+    var c = (Math.floor((y + 40) / 40) % 2 === 0) ? p.kerb[0] : p.kerb[1];
     ctx.fillStyle = c;
     ctx.fillRect(ROAD_L, y, 5, 20);
     ctx.fillRect(ROAD_R - 5, y, 5, 20);
@@ -517,7 +614,7 @@ function drawRoad(){
   ctx.fillRect(ROAD_R - 9.5, 0, 2.5, H);
 
   // lane dashes
-  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  ctx.fillStyle = p.dash;
   for (var i = 0; i < 2; i++){
     var x = i === 0 ? 134 : 226;
     for (var dy = -56 + G.dashY; dy < H + 56; dy += 56){
@@ -753,21 +850,69 @@ function drawHint(){
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('◀ swipe ▶  lane badlo   •   tap = hop', W / 2, H - 74);
+  ctx.fillText('◀ swipe ▶  change lane   •   tap = hop', W / 2, H - 74);
   ctx.globalAlpha = 1;
 }
 
 function drawHUD(){
+  var p = pal();
   var km = G.distM / 1000;
   var dTxt = G.distM < 1000 ? Math.round(G.distM) + ' m' : km.toFixed(1) + ' km';
   pill(12, 14, 108, dTxt, '#ffffff');
   pill(W - 12 - 96, 14, 96, '₹' + G.money, '#ffd400');
+
+  // range chip
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  rr(12, 62, 108, 30, 10); ctx.fill();
+  ctx.fillStyle = p.accent;
+  ctx.font = 'bold 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('RANGE ' + (G.rangeIdx + 1), 66, 78);
+
+  // progress to the next range
+  var prog = (G.distM % RANGE_LEN) / RANGE_LEN;
+  ctx.fillStyle = 'rgba(0,0,0,.45)';
+  rr(12, 98, 108, 5, 2.5); ctx.fill();
+  ctx.fillStyle = p.accent;
+  rr(12, 98, Math.max(4, 108 * prog), 5, 2.5); ctx.fill();
+  var leftM = RANGE_LEN - (G.distM % RANGE_LEN);
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.font = 'bold 10px system-ui,sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('next range in ' + (leftM / 1000).toFixed(2) + ' km', 12, 108);
+
   if (G.state === 'play' || G.state === 'crash'){
     ctx.fillStyle = 'rgba(255,255,255,.42)';
     ctx.font = 'bold 11px system-ui,sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(Math.round(G.speed / 20 * 3.6) + ' km/h', 24, 58);
+    ctx.fillText(Math.round(G.speed / 20 * 3.6) + ' km/h', 12, 124);
   }
+}
+
+var QUIPS = ['traffic is getting meaner', 'new streets, same auto', 'hold on tight', 'watch the gaps', 'no stopping now'];
+
+function drawRangeBanner(){
+  if (G.rangeT <= 0) return;
+  var p = pal();
+  var t = 2.8 - G.rangeT;
+  var a = G.rangeT < 0.6 ? G.rangeT / 0.6 : Math.min(1, t / 0.35);
+  var yy = 200 + (1 - Math.min(1, t / 0.35)) * 16;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,.66)';
+  rr(W / 2 - 132, yy, 264, 88, 16); ctx.fill();
+  ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
+  rr(W / 2 - 132, yy, 264, 88, 16); ctx.stroke();
+  ctx.fillStyle = p.accent;
+  ctx.font = 'bold 29px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('RANGE ' + (G.rangeIdx + 1), W / 2, yy + 31);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 16px system-ui,sans-serif';
+  ctx.fillText(p.name, W / 2, yy + 56);
+  ctx.fillStyle = 'rgba(255,255,255,.72)';
+  ctx.font = 'bold 11px system-ui,sans-serif';
+  ctx.fillText(QUIPS[G.rangeIdx % QUIPS.length], W / 2, yy + 75);
+  ctx.globalAlpha = 1;
 }
 
 function drawParts(){
@@ -835,11 +980,19 @@ function render(){
   // vignette
   var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,.45)');
+  vg.addColorStop(1, pal().fog + '0.5)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, W, H);
 
+  if (G.flash > 0){
+    ctx.globalAlpha = G.flash * 0.28;
+    ctx.fillStyle = pal().accent;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
   drawHUD();
+  drawRangeBanner();
   drawHint();
 }
 
@@ -857,20 +1010,26 @@ function frame(ts){
 
 /* ---------- boot ---------- */
 for (var di = 0; di < 14; di++) seedDecor(rnd(-H, H));
-document.getElementById('bestStart').textContent = G.best > 0 ? ('Best: ' + G.best.toFixed(1) + ' km') : 'Ek baar chala ke dekho';
+document.getElementById('bestStart').textContent = G.best > 0 ? ('Best: ' + G.best.toFixed(1) + ' km') : 'No runs yet - take it for a spin';
 document.getElementById('bestOver').textContent = 'Best: ' + G.best.toFixed(1) + ' km';
 
 window.__AW = {
   info: function(){
+    var d = diffFor(G.rangeIdx);
     return {
       state: G.state, lane: G.lane, px: Math.round(G.px), distM: Math.round(G.distM),
       money: G.money, pax: G.pax, speed: Math.round(G.speed), hopT: G.hopT,
+      range: G.rangeIdx + 1, rangeName: pal().name, rangeT: G.rangeT,
+      spawnTimer: G.spawnTimer, spawnFrom: d.spawnFrom, spawnTo: d.spawnTo, twoChance: d.twoChance,
+      rows: rowsSpawned,
       best: G.best, H: H, playerY: playerY(),
-      obstacles: G.obstacles.map(function(o){ return { t: o.type, lane: o.lane, y: Math.round(o.y) }; }),
+      obstacles: G.obstacles.map(function(o){ return { t: o.type, lane: o.lane, y: Math.round(o.y), g: o.ground, w: o.w, h: o.h }; }),
       riders: G.riders.map(function(r){ return { lane: r.lane, y: Math.round(r.y) }; })
     };
   },
-  start: startGame
+  start: startGame,
+  hop: hop,
+  move: moveLane
 };
 
 requestAnimationFrame(frame);
