@@ -36,80 +36,111 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
   border-radius:14px;padding:12px 16px;max-width:330px;line-height:1.4}
 
 /* ---------- how to play ---------- */
-.overlay.rules{padding:0;justify-content:flex-start;background:radial-gradient(130% 70% at 50% 0%,#1c2519 0%,#0b0d0a 62%),#0b0d0a}
-.rWrap{display:flex;flex-direction:column;width:100%;height:100%;max-width:430px;margin:0 auto}
-.rHead{flex:0 0 auto;padding:calc(6px + env(safe-area-inset-top)) 18px 4px;text-align:center}
-.rKicker{font-size:9px;letter-spacing:3.5px;color:#8b9486;font-weight:800}
-.rTitle{font-size:22px;letter-spacing:1.5px;font-weight:900;color:#ffd400;margin-top:2px;text-shadow:0 3px 0 #7a5c00,0 8px 18px rgba(0,0,0,.55)}
-.rBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:1px 13px 2px;text-align:left}
+.overlay.rules{padding:0;justify-content:flex-start;background:#0a0c09;overflow:hidden}
+#bgScene{position:absolute;inset:0;width:100%;height:100%;opacity:.9;filter:blur(2px) saturate(.95) brightness(1.05);pointer-events:none}
+.rScrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,11,7,.16) 0%,rgba(8,11,7,.62) 38%,rgba(9,11,8,.93) 78%,#090b08 100%)}
+.rWrap{position:relative;display:flex;flex-direction:column;width:100%;height:100%;max-width:430px;margin:0 auto}
+.hero{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 14px 0}
+.hero canvas{flex:0 0 auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
+.heroTxt{text-align:left}
+.heroKicker{font-size:9.5px;letter-spacing:4px;color:#ffd400;font-weight:900}
+.heroTitle{font-size:30px;line-height:.95;letter-spacing:.5px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55)}
+.heroFlav{margin-top:7px;font-size:12px;line-height:1.35;color:#c6cfbc;max-width:190px}
+.rBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 13px 2px;text-align:left}
 .rBody::-webkit-scrollbar{width:0;height:0}
-.sec{margin-top:6px}
-.secH{display:flex;align-items:center;gap:7px;padding-bottom:3px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:4px}
-.secH .num{font-size:10px;font-weight:900;letter-spacing:.5px;color:#0e120d;background:#cfd6c6;border-radius:5px;padding:2px 5px}
-.secH .lbl{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#dfe6d8}
-.row{display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:11px;background:rgba(255,255,255,.045);margin-bottom:3px}
-.row .ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,.34);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.row .ic canvas{display:block}
-.row .tx{font-size:11.5px;line-height:1.28;color:#c7cfc0}
-.row .tx b{color:#fff;font-weight:800}
-.note{font-size:11px;line-height:1.3;color:#9aa392;margin:2px 0 0 6px;padding-left:8px;border-left:2px solid rgba(255,255,255,.16)}
-.note b{color:#e8eddf}
-.sec.red .secH .num{background:#ff5252;color:#2a0505}
-.sec.red .secH .lbl{color:#ff8b8b}
-.sec.red .row{background:rgba(255,60,60,.1);box-shadow:inset 0 0 0 1px rgba(255,70,70,.28)}
-.sec.red .note{border-left-color:rgba(255,80,80,.75);color:#ffb3b3}
-.sec.amber .secH .num{background:#ffab1f;color:#2a1a00}
-.sec.amber .secH .lbl{color:#ffc46b}
-.sec.amber .row{background:rgba(255,160,20,.1);box-shadow:inset 0 0 0 1px rgba(255,170,30,.3)}
-.sec.amber .note{border-left-color:rgba(255,180,50,.8);color:#ffd39a}
-.sec.green .secH .num{background:#25d96b;color:#04220f}
-.sec.green .secH .lbl{color:#7ff0a8}
-.sec.green .row{background:rgba(37,217,107,.1);box-shadow:inset 0 0 0 1px rgba(60,230,120,.28)}
-.sec.green .note{border-left-color:rgba(60,230,120,.8);color:#a6f5c2}
-.rFoot{flex:0 0 auto;padding:6px 16px calc(7px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,10,0),#0b0d0a 26%)}
-.rFoot .btn{width:100%;margin-top:0;padding:15px 0;font-size:19px;letter-spacing:2.5px}
-.rFoot .best{margin-top:7px}
+.band{position:relative;border-radius:16px;padding:8px 10px 9px;margin-bottom:8px;overflow:hidden}
+.band:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px}
+.bandH{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;letter-spacing:1.7px;margin-bottom:6px}
+.bandH .num{font-size:9.5px;font-weight:900;border-radius:5px;padding:2px 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px}
+.cell{display:flex;align-items:center;gap:6px;min-width:0}
+.cell .ic{flex:0 0 auto;width:60px;height:60px;display:flex;align-items:center;justify-content:center}
+.cell .ic canvas{display:block}
+.cell .tx{font-size:13px;line-height:1.28;color:#ccd4c2;min-width:0}
+.cell.wide{grid-column:span 2}
+.cell .tx b{display:block;font-size:14px;line-height:1.12;font-weight:900;color:#fff;margin-bottom:2px}
+.line{font-size:13.5px;line-height:1.45;color:#ccd4c2;padding:0 1px;margin-bottom:2px}
+.line b{color:#fff;font-weight:900}
+.band.grey{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.028))}
+.band.grey:before{background:#93a088}
+.band.grey .bandH{color:#dde4d5}
+.band.grey .num{background:#cfd6c6;color:#0f130e}
+.band.red{background:linear-gradient(180deg,rgba(255,54,54,.22),rgba(255,54,54,.055))}
+.band.red:before{background:#ff3b3b;box-shadow:0 0 16px rgba(255,50,50,.85)}
+.band.red .bandH{color:#ff9b9b}
+.band.red .num{background:#ff4d4d;color:#2a0404}
+.band.amber{background:linear-gradient(180deg,rgba(255,165,20,.2),rgba(255,165,20,.05))}
+.band.amber:before{background:#ffab1f;box-shadow:0 0 16px rgba(255,170,30,.8)}
+.band.amber .bandH{color:#ffc46b}
+.band.amber .num{background:#ffb02e;color:#2a1a00}
+.band.green{background:linear-gradient(180deg,rgba(37,217,107,.2),rgba(37,217,107,.05))}
+.band.green:before{background:#25d96b;box-shadow:0 0 16px rgba(60,230,120,.8)}
+.band.green .bandH{color:#82f0ab}
+.band.green .num{background:#2fe074;color:#04220f}
+.rFoot{flex:0 0 auto;padding:6px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,11,8,0),#090b08 30%)}
+.rFoot .btn{width:100%;margin-top:0;padding:16px 0;font-size:20px;letter-spacing:3px;border-radius:18px}
+.rFoot .best{margin-top:6px}
+
+/* ---------- in-run exit ---------- */
+#exitBtn{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;padding:0 16px;border:0;border-radius:21px;
+  background:rgba(0,0,0,.52);color:#e6ebdd;font:900 12px/42px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:1.4px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);cursor:pointer;transition:background .12s,box-shadow .12s}
+#exitBtn.hide{display:none}
+#exitBtn.confirm{background:rgba(214,40,40,.94);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 0 20px rgba(255,60,60,.55)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="muteBtn" class="hide" aria-label="sound">🔊</button>
+<button id="exitBtn" class="hide">EXIT</button>
 
 <div id="startScreen" class="overlay rules">
+  <canvas id="bgScene"></canvas>
+  <div class="rScrim"></div>
   <div class="rWrap">
-    <div class="rHead">
-      <div class="rKicker">AUTO WALA</div>
-      <div class="rTitle">HOW TO PLAY</div>
+    <div class="hero">
+      <canvas id="heroAuto"></canvas>
+      <div class="heroTxt">
+        <div class="heroKicker">AUTO WALA</div>
+        <div class="heroTitle">HOW TO<br>PLAY</div>
+        <div class="heroFlav">Three lanes of city traffic. Go as far as you can.</div>
+      </div>
     </div>
     <div class="rBody">
-      <div class="sec">
-        <div class="secH"><span class="num">01</span><span class="lbl">DRIVE THE AUTO</span></div>
-        <div class="row"><span class="ic" data-ic="auto"></span><span class="tx"><b>Three lanes.</b> Swipe left or right, or press the arrow keys, to change lane.</span></div>
-        <div class="row"><span class="ic" data-ic="hop"></span><span class="tx"><b>Tap or press space to hop.</b> You are off the road for about 0.6 s and clear anything low.</span></div>
+      <div class="band grey">
+        <div class="bandH"><span class="num">01</span>DRIVE</div>
+        <div class="grid2">
+          <div class="cell"><span class="ic" data-ic="auto" data-size="60"></span><div class="tx"><b>Three lanes</b>Swipe or arrow keys.</div></div>
+          <div class="cell"><span class="ic" data-ic="hop" data-size="60"></span><div class="tx"><b>Hop</b>Tap or space. 0.6 s in the air.</div></div>
+        </div>
       </div>
-      <div class="sec red">
-        <div class="secH"><span class="num">02</span><span class="lbl">RED RIM - ENDS THE RUN</span></div>
-        <div class="row"><span class="ic" data-ic="truck"></span><span class="tx"><b>Truck.</b> Tall and wide. No hop gets over it, so change lane.</span></div>
-        <div class="row"><span class="ic" data-ic="scooter"></span><span class="tx"><b>Scooter.</b> Comes at you quicker than everything else.</span></div>
-        <div class="row"><span class="ic" data-ic="cow"></span><span class="tx"><b>Cow.</b> Standing in the lane and not moving.</span></div>
-        <div class="row"><span class="ic" data-ic="police"></span><span class="tx"><b>Traffic cop.</b> Stops the lane dead with a raised hand.</span></div>
-        <div class="note">All four carry the red rim and a red light under them. Touch one and it is over.</div>
+      <div class="band red">
+        <div class="bandH"><span class="num">02</span>RED RIM - HITS END THE RUN</div>
+        <div class="grid2">
+          <div class="cell"><span class="ic" data-ic="truck" data-size="60"></span><div class="tx"><b>Truck</b>Too tall. Change lane.</div></div>
+          <div class="cell"><span class="ic" data-ic="scooter" data-size="60"></span><div class="tx"><b>Scooter</b>Fast and small.</div></div>
+          <div class="cell"><span class="ic" data-ic="cow" data-size="60"></span><div class="tx"><b>Cow</b>Never moves.</div></div>
+          <div class="cell"><span class="ic" data-ic="police" data-size="60"></span><div class="tx"><b>Cop</b>Stops the lane.</div></div>
+        </div>
       </div>
-      <div class="sec amber">
-        <div class="secH"><span class="num">03</span><span class="lbl">AMBER GLOW - HOP IT</span></div>
-        <div class="row"><span class="ic" data-ic="pothole"></span><span class="tx"><b>Pothole.</b> Hop over it.</span></div>
-        <div class="row"><span class="ic" data-ic="breaker"></span><span class="tx"><b>Speed breaker.</b> Hop over it.</span></div>
-        <div class="note">Both sit flat on the road with amber light around them. A hop clears them; so does a lane change.</div>
+      <div class="band amber">
+        <div class="bandH"><span class="num">03</span>AMBER GLOW - HOP IT</div>
+        <div class="grid2">
+          <div class="cell"><span class="ic" data-ic="pothole" data-size="60"></span><div class="tx"><b>Pothole</b>Hop over it.</div></div>
+          <div class="cell"><span class="ic" data-ic="breaker" data-size="60"></span><div class="tx"><b>Speed breaker</b>Hop over it.</div></div>
+        </div>
       </div>
-      <div class="sec green">
-        <div class="secH"><span class="num">04</span><span class="lbl">GREEN GLOW - PASSENGERS</span></div>
-        <div class="row"><span class="ic" data-ic="rider"></span><span class="tx"><b>Passengers</b> wave at you with green light at their feet. Drive into one to pick them up.</span></div>
-        <div class="note">A pickup pays <b>₹10 to ₹30</b> in the first range and up to <b>₹70</b> in the last ones.</div>
+      <div class="band green">
+        <div class="bandH"><span class="num">04</span>GREEN GLOW - PASSENGERS</div>
+        <div class="grid2">
+          <div class="cell wide"><span class="ic" data-ic="rider" data-size="60"></span><div class="tx"><b>Pick them up</b>₹10 to ₹30 at the start, up to ₹70 later.</div></div>
+        </div>
       </div>
-      <div class="sec">
-        <div class="secH"><span class="num">05</span><span class="lbl">A NEW RANGE EVERY 200 M</span></div>
-        <div class="note">Every 200 m the city changes: new colour, new light, faster traffic and more of it. Eight ranges, Midday Highway to Green Fields, the eighth the hardest, then they cycle round again.</div>
-        <div class="note">The speaker at the top mutes the sound. Best distance and best earnings are saved on this phone.</div>
+      <div class="band grey">
+        <div class="bandH"><span class="num">05</span>EVERY 200 M</div>
+        <div class="line">New city and faster traffic, every 200 m.</div>
+        <div class="line">Eight ranges. The eighth is the worst.</div>
+        <div class="line">Speaker mutes sound. Best saved here.</div>
       </div>
     </div>
     <div class="rFoot">
@@ -130,6 +161,7 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
   <p class="share" id="shareLine"></p>
   <button id="shareBtn" class="btn">SHARE SCORE</button>
   <button id="againBtn" class="btn ghost">PLAY AGAIN</button>
+  <button id="rulesBtn" class="btn ghost">HOW TO PLAY</button>
   <p class="best" id="bestOver"></p>
 </div>
 
@@ -408,6 +440,8 @@ function startGame(){
   startScreen.classList.add('hide');
   overScreen.classList.add('hide');
   document.getElementById('muteBtn').classList.remove('hide');
+  exitBtn.classList.remove('hide');
+  resetExit();
 }
 
 function moveLane(dir){
@@ -428,6 +462,8 @@ function hop(){
 }
 
 function crash(o){
+  exitBtn.classList.add('hide');
+  resetExit();
   if (G.state !== 'play') return;
   G.state = 'crash';
   G.shake = 1;
@@ -475,6 +511,7 @@ function update(dt){
   G.rangeT = Math.max(0, G.rangeT - dt);
   G.bannerT = Math.max(0, G.bannerT - dt);
   G.flash = Math.max(0, G.flash - dt * 2.2);
+  if (exitArm > 0){ exitArm -= dt; if (exitArm <= 0) resetExit(); }
 
   if (G.state === 'crash'){
     G.crashT += dt;
@@ -1230,7 +1267,7 @@ function iconSpec(kind){
 }
 
 function paintIcon(span, kind){
-  var S = 36, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  var S = parseInt(span.getAttribute('data-size') || '40', 10), dpr = Math.min(window.devicePixelRatio || 1, 3);
   var c = document.createElement('canvas');
   c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
   c.style.width = S + 'px'; c.style.height = S + 'px';
@@ -1240,10 +1277,10 @@ function paintIcon(span, kind){
   var mid = S / 2 * dpr;
   function put(s){ ctx.setTransform(s, 0, 0, s, mid, mid); }
   if (spec.k === 'auto'){
-    put(0.52 * dpr);
+    put((S / 56) * 0.74 * dpr);
     drawAuto(0, 0, spec.lift, 0);
   } else if (spec.k === 'rider'){
-    put(0.55 * dpr);
+    put((S / 56) * 0.78 * dpr);
     drawRider({ x: 0, y: 0, wob: 1.1, got: false });
     markRider({ x: 0, y: 0, wob: 1.1 });
   } else {
@@ -1275,7 +1312,77 @@ function bestLine(){
 var icEls = document.querySelectorAll('[data-ic]');
 for (var ii = 0; ii < icEls.length; ii++) paintIcon(icEls[ii], icEls[ii].getAttribute('data-ic'));
 
+/* ---------- hero art and the faded scene behind the menu ---------- */
+function drawHero(){
+  var c = document.getElementById('heroAuto');
+  var dpr = Math.min(window.devicePixelRatio || 1, 3), S = 118;
+  c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
+  c.style.width = S + 'px'; c.style.height = S + 'px';
+  var ic = c.getContext('2d'), old = ctx, mid = S / 2 * dpr;
+  ctx = ic;
+  ctx.setTransform(1.62 * dpr, 0, 0, 1.62 * dpr, mid, mid + 4 * dpr);
+  drawAuto(0, 0, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx = old;
+}
+
+function drawBgScene(){
+  var c = document.getElementById('bgScene');
+  if (!c) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var vw = window.innerWidth, vh = window.innerHeight;
+  c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr);
+  c.style.width = vw + 'px'; c.style.height = vh + 'px';
+  var ic = c.getContext('2d'), old = ctx, oRi = G.rangeIdx, oDash = G.dashY, oSpd = G.speed, oDecor = G.decor;
+  G.decor = [];
+  G.rangeIdx = 0; G.dashY = 0; G.speed = 0;
+  ctx = ic;
+  var k = Math.max(vw / W, vh / H);
+  ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (vw - W * k) / 2, dpr * (vh - H * k) / 2);
+  for (var i = 0; i < 22; i++) seedDecor(rnd(-60, H + 60));
+  drawGround(); drawRoad(); drawDecor();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx = old;
+  G.decor = oDecor; G.rangeIdx = oRi; G.dashY = oDash; G.speed = oSpd;
+}
+
+/* ---------- leaving a run ---------- */
+var exitBtn = document.getElementById('exitBtn');
+var exitArm = 0;
+
+function resetExit(){
+  exitArm = 0;
+  exitBtn.classList.remove('confirm');
+  exitBtn.textContent = 'EXIT';
+}
+
+function exitToRules(){
+  G.state = 'start';
+  G.speed = 0; G.distM = 0; G.money = 0; G.pax = 0; G.hopT = -1; G.tilt = 0; G.shake = 0;
+  G.bannerT = 0; G.flash = 0; G.rangeT = 0; G.crashT = 0;
+  G.obstacles.length = 0; G.riders.length = 0; G.parts.length = 0;
+  startScreen.classList.remove('hide');
+  overScreen.classList.add('hide');
+  exitBtn.classList.add('hide');
+  document.getElementById('muteBtn').classList.add('hide');
+  resetExit();
+  document.getElementById('bestStart').textContent = bestLine();
+}
+
+exitBtn.addEventListener('pointerdown', function(e){
+  e.stopPropagation();
+  if (G.state !== 'play') return;
+  if (exitArm > 0){ exitToRules(); return; }
+  exitArm = 2.6;
+  exitBtn.classList.add('confirm');
+  exitBtn.textContent = 'TAP AGAIN TO EXIT';
+  beep(320, 0.07, 'sine', 0.045);
+});
+document.getElementById('rulesBtn').addEventListener('click', function(){ exitToRules(); });
+
 /* ---------- boot ---------- */
+drawHero();
+drawBgScene();
 for (var di = 0; di < 14; di++) seedDecor(rnd(-H, H));
 document.getElementById('bestStart').textContent = bestLine();
 document.getElementById('bestOver').textContent = bestLine();
