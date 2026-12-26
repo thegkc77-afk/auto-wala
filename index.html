@@ -35,66 +35,63 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 .share{margin-top:16px;font-size:15px;font-weight:700;color:#fff;background:rgba(255,212,0,.12);border:1px dashed rgba(255,212,0,.5);
   border-radius:14px;padding:12px 16px;max-width:330px;line-height:1.4}
 
-/* ---------- how to play ---------- */
-.overlay.rules{padding:0;justify-content:flex-start;background:#0a0c09;overflow:hidden}
-#bgScene{position:absolute;inset:0;width:100%;height:100%;opacity:.9;filter:blur(2px) saturate(.95) brightness(1.05);pointer-events:none}
-.rScrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,11,7,.34) 0%,rgba(8,11,7,.68) 38%,rgba(9,11,8,.93) 78%,#090b08 100%)}
+/* ---------- splash / how to play ---------- */
+.overlay.rules{padding:0;justify-content:flex-start;background:#08090a;overflow:hidden}
+#bgArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rWrap{position:relative;display:flex;flex-direction:column;width:100%;height:100%;max-width:430px;margin:0 auto}
-.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(4px + env(safe-area-inset-top)) 14px 0}
-.hero canvas{display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
-.heroTitle{margin-top:2px;font-size:38px;line-height:1;letter-spacing:1.5px;font-weight:900;color:#ffd400;
-  -webkit-text-stroke:1.2px #16120a;text-shadow:0 3px 0 #6b5000,0 5px 0 #241a00,0 12px 22px rgba(0,0,0,.7)}
-.heroFlav{margin-top:6px;font-size:11.5px;line-height:1.3;color:#c6cfbc;text-align:center;max-width:300px}
-.rBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 13px 2px;text-align:left}
+.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.emblem{position:relative;width:134px;height:118px;display:flex;align-items:flex-end;justify-content:center}
+.emblem canvas{position:relative;z-index:2;filter:drop-shadow(0 18px 24px rgba(0,0,0,.8))}
+.plinth{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:124px;height:28px;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,178,48,.5),rgba(255,150,30,.1) 58%,rgba(0,0,0,0) 80%);
+  box-shadow:0 0 40px rgba(255,168,40,.3)}
+.plinth:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:17px;border-radius:50%;
+  border:1.5px solid rgba(255,205,90,.32)}
+.wordplate{position:relative;margin-top:9px;padding:6px 15px 7px;border-radius:13px;transform:rotate(-1.4deg);
+  background:linear-gradient(180deg,#262722,#0c0d0b);border:2px solid rgba(255,205,46,.9);
+  box-shadow:0 12px 26px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.09),0 0 26px rgba(255,180,40,.12)}
+.wordmark{display:block;font-family:Impact,"Arial Black","Haettenschweiler",system-ui,sans-serif;font-size:42px;line-height:.92;
+  font-weight:900;letter-spacing:0;color:#ffcf2e;transform:scaleX(.92);transform-origin:center;
+  -webkit-text-stroke:1.4px #120e04;text-shadow:0 3px 0 #6d5100,0 6px 12px rgba(0,0,0,.8)}
+.heroFlav{margin-top:12px;font-size:12px;line-height:1.3;color:#8d9587;text-align:center;letter-spacing:.3px}
+.rBody{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:4px 22px 4px;text-align:left}
 .rBody::-webkit-scrollbar{width:0;height:0}
-.band{position:relative;border-radius:16px;padding:8px 10px 9px;margin-bottom:8px;overflow:hidden}
-.band:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px}
-.bandH{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;letter-spacing:1.7px;margin-bottom:6px}
-.bandH .num{font-size:9.5px;font-weight:900;border-radius:5px;padding:2px 5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px}
-.cell{display:flex;align-items:center;gap:6px;min-width:0}
-.cell .ic{flex:0 0 auto;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
-.cell .ic canvas{display:block}
-.cell .tx{font-size:13px;line-height:1.28;color:#ccd4c2;min-width:0}
-.cell.wide{grid-column:span 2}
-.cell .tx b{display:block;font-size:14px;line-height:1.12;font-weight:900;color:#fff;margin-bottom:2px}
-.line{font-size:13.5px;line-height:1.45;color:#ccd4c2;padding:0 1px;margin-bottom:2px}
-.line b{color:#fff;font-weight:900}
-.band.grey{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.028))}
-.band.grey:before{background:#93a088}
-.band.grey .bandH{color:#dde4d5}
-.band.grey .num{background:#cfd6c6;color:#0f130e}
-.band.red{background:linear-gradient(180deg,rgba(255,54,54,.22),rgba(255,54,54,.055))}
-.band.red:before{background:#ff3b3b;box-shadow:0 0 16px rgba(255,50,50,.85)}
-.band.red .bandH{color:#ff9b9b}
-.band.red .num{background:#ff4d4d;color:#2a0404}
-.band.amber{background:linear-gradient(180deg,rgba(255,165,20,.2),rgba(255,165,20,.05))}
-.band.amber:before{background:#ffab1f;box-shadow:0 0 16px rgba(255,170,30,.8)}
-.band.amber .bandH{color:#ffc46b}
-.band.amber .num{background:#ffb02e;color:#2a1a00}
-.band.green{background:linear-gradient(180deg,rgba(37,217,107,.2),rgba(37,217,107,.05))}
-.band.green:before{background:#25d96b;box-shadow:0 0 16px rgba(60,230,120,.8)}
-.band.green .bandH{color:#82f0ab}
-.band.green .num{background:#2fe074;color:#04220f}
-.rFoot{flex:0 0 auto;padding:6px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,11,8,0),#090b08 30%)}
-.rFoot .btn{width:100%;margin-top:0;padding:16px 0;font-size:20px;letter-spacing:3px;border-radius:18px}
-.rFoot .best{margin-top:6px}
+.line-row{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.line-row:first-child{margin-top:auto}
+.line-row:last-child{margin-bottom:auto;border-bottom:0}
+.line-row .ic{flex:0 0 auto;width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.045);
+  display:flex;align-items:center;justify-content:center}
+.line-row .ic canvas{display:block}
+.line-row .tx{font-size:13.5px;line-height:1.32;color:#98a091;min-width:0}
+.line-row .tx b{display:block;font-size:16px;line-height:1.15;font-weight:900;color:#fff;letter-spacing:.2px;margin-bottom:2px}
+.line-row.red .ic{box-shadow:0 0 0 1.5px rgba(255,60,60,.5),0 0 18px rgba(255,50,50,.22)}
+.line-row.red .tx b{color:#ff6b6b}
+.line-row.amber .ic{box-shadow:0 0 0 1.5px rgba(255,170,30,.5),0 0 18px rgba(255,170,30,.2)}
+.line-row.amber .tx b{color:#ffbe55}
+.line-row.green .ic{box-shadow:0 0 0 1.5px rgba(60,230,120,.45),0 0 18px rgba(60,230,120,.2)}
+.line-row.green .tx b{color:#5ee98f}
+.rFoot{flex:0 0 auto;padding:6px 20px calc(12px + env(safe-area-inset-bottom))}
+.rFoot .btn{width:100%;margin-top:0;padding:18px 0;font-size:21px;letter-spacing:4px;border-radius:20px}
+.rFoot .best{margin-top:8px;color:#7c8477}
 @keyframes driveIn{from{transform:translate(-230px,60px) rotate(-9deg);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
-@keyframes wordIn{from{transform:scale(.82);opacity:0}65%{transform:scale(1.05);opacity:1}to{transform:scale(1);opacity:1}}
+@keyframes wordIn{from{transform:rotate(-1.4deg) scale(.8);opacity:0}65%{transform:rotate(-1.4deg) scale(1.05);opacity:1}to{transform:rotate(-1.4deg) scale(1);opacity:1}}
 @keyframes riseIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
-.rWrap.splash .hero canvas{animation:driveIn .9s cubic-bezier(.16,.84,.22,1) both}
-.rWrap.splash .heroTitle{animation:wordIn .52s cubic-bezier(.2,.9,.3,1.25) .34s both}
-.rWrap.splash .heroFlav{animation:riseIn .34s ease-out .62s both}
-.rWrap.splash .band{animation:riseIn .42s ease-out both}
-.rWrap.splash .band:nth-child(1){animation-delay:.5s}
-.rWrap.splash .band:nth-child(2){animation-delay:.58s}
-.rWrap.splash .band:nth-child(3){animation-delay:.66s}
-.rWrap.splash .band:nth-child(4){animation-delay:.74s}
-.rWrap.splash .band:nth-child(5){animation-delay:.82s}
-.rWrap.splash-quick .hero canvas{animation:driveIn .3s ease-out both}
-.rWrap.splash-quick .heroTitle{animation:wordIn .26s ease-out .04s both}
+@keyframes plinthIn{from{transform:translateX(-50%) scale(.55);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.rWrap.splash .emblem canvas{animation:driveIn .9s cubic-bezier(.16,.84,.22,1) both}
+.rWrap.splash .plinth{animation:plinthIn .5s ease-out .55s both}
+.rWrap.splash .wordplate{animation:wordIn .5s cubic-bezier(.2,.9,.3,1.25) .36s both}
+.rWrap.splash .heroFlav{animation:riseIn .34s ease-out .64s both}
+.rWrap.splash .line-row{animation:riseIn .42s ease-out both}
+.rWrap.splash .line-row:nth-child(1){animation-delay:.56s}
+.rWrap.splash .line-row:nth-child(2){animation-delay:.64s}
+.rWrap.splash .line-row:nth-child(3){animation-delay:.72s}
+.rWrap.splash .line-row:nth-child(4){animation-delay:.8s}
+.rWrap.splash .line-row:nth-child(5){animation-delay:.88s}
+.rWrap.splash-quick .emblem canvas{animation:driveIn .3s ease-out both}
+.rWrap.splash-quick .plinth{animation:plinthIn .22s ease-out .04s both}
+.rWrap.splash-quick .wordplate{animation:wordIn .26s ease-out .04s both}
 .rWrap.splash-quick .heroFlav{animation:riseIn .2s ease-out .06s both}
-.rWrap.splash-quick .band{animation:riseIn .2s ease-out both}
+.rWrap.splash-quick .line-row{animation:riseIn .2s ease-out both}
 
 /* ---------- in-run exit ---------- */
 #exitBtn{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;padding:0 16px;border:0;border-radius:21px;
@@ -110,49 +107,19 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 <button id="exitBtn" class="hide">EXIT</button>
 
 <div id="startScreen" class="overlay rules">
-  <canvas id="bgScene"></canvas>
-  <div class="rScrim"></div>
+  <canvas id="bgArt"></canvas>
   <div class="rWrap">
     <div class="hero">
-      <canvas id="heroAuto"></canvas>
-      <div class="heroTitle">AUTO WALA</div>
+      <div class="emblem"><canvas id="heroAuto"></canvas><div class="plinth"></div></div>
+      <div class="wordplate"><span class="wordmark">AUTO WALA</span></div>
       <div class="heroFlav">Three lanes of city traffic. Go as far as you can.</div>
     </div>
     <div class="rBody">
-      <div class="band grey">
-        <div class="bandH"><span class="num">01</span>DRIVE</div>
-        <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="auto" data-size="56"></span><div class="tx"><b>Three lanes</b>Swipe or arrow keys.</div></div>
-          <div class="cell"><span class="ic" data-ic="hop" data-size="56"></span><div class="tx"><b>Hop</b>Tap or space. 0.6 s in the air.</div></div>
-        </div>
-      </div>
-      <div class="band red">
-        <div class="bandH"><span class="num">02</span>RED RIM - ENDS THE RUN</div>
-        <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="truck" data-size="56"></span><div class="tx"><b>Truck</b>Too tall. Change lane.</div></div>
-          <div class="cell"><span class="ic" data-ic="scooter" data-size="56"></span><div class="tx"><b>Scooter</b>Fast and small.</div></div>
-          <div class="cell"><span class="ic" data-ic="cow" data-size="56"></span><div class="tx"><b>Cow</b>Never moves.</div></div>
-          <div class="cell"><span class="ic" data-ic="police" data-size="56"></span><div class="tx"><b>Cop</b>Stops the lane.</div></div>
-        </div>
-      </div>
-      <div class="band amber">
-        <div class="bandH"><span class="num">03</span>AMBER GLOW - HOP IT</div>
-        <div class="grid2">
-          <div class="cell"><span class="ic" data-ic="pothole" data-size="56"></span><div class="tx"><b>Pothole</b>Hop over it.</div></div>
-          <div class="cell"><span class="ic" data-ic="breaker" data-size="56"></span><div class="tx"><b>Speed breaker</b>Hop over it.</div></div>
-        </div>
-      </div>
-      <div class="band green">
-        <div class="bandH"><span class="num">04</span>GREEN GLOW - PASSENGERS</div>
-        <div class="grid2">
-          <div class="cell wide"><span class="ic" data-ic="rider" data-size="56"></span><div class="tx"><b>Pick them up</b>₹10 to ₹30 at the start, up to ₹70 later.</div></div>
-        </div>
-      </div>
-      <div class="band grey">
-        <div class="bandH"><span class="num">05</span>EVERY 200 M</div>
-        <div class="line">New city every 200 m. Eight ranges, the eighth is worst.</div>
-        <div class="line">Speaker mutes sound. Best saved here.</div>
-      </div>
+      <div class="line-row"><span class="ic" data-ic="auto" data-size="48"></span><span class="tx"><b>Three lanes</b>Swipe or arrow keys</span></div>
+      <div class="line-row red"><span class="ic" data-ic="truck" data-size="48"></span><span class="tx"><b>Red rim</b>It kills you</span></div>
+      <div class="line-row amber"><span class="ic" data-ic="pothole" data-size="48"></span><span class="tx"><b>Amber glow</b>Hop over it</span></div>
+      <div class="line-row green"><span class="ic" data-ic="rider" data-size="48"></span><span class="tx"><b>Green glow</b>Pick up passengers for money</span></div>
+      <div class="line-row"><span class="ic" data-ic="road" data-size="48"></span><span class="tx"><b>Every 200 m</b>A new city, faster traffic</span></div>
     </div>
     <div class="rFoot">
       <button id="startBtn" class="btn">START</button>
@@ -1274,6 +1241,7 @@ function iconSpec(kind){
   if (kind === 'auto') return { k: 'auto', lift: 0 };
   if (kind === 'hop') return { k: 'auto', lift: 13 };
   if (kind === 'rider') return { k: 'rider' };
+  if (kind === 'road') return { k: 'road' };
   return { k: 'obs', type: kind };
 }
 
@@ -1290,6 +1258,22 @@ function paintIcon(span, kind){
   if (spec.k === 'auto'){
     put((S / 56) * 0.74 * dpr);
     drawAuto(0, 0, spec.lift, 0);
+  } else if (spec.k === 'road'){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var rw = S * 0.62, rx = (S - rw) / 2;
+    ctx.fillStyle = '#3f4340';
+    rr(rx, 2, rw, S - 4, 6); ctx.fill();
+    ctx.fillStyle = '#2f3331';
+    rr(rx + rw * 0.5 - 1.5, 2, 3, S - 4, 1.5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (var yy = 6; yy < S - 8; yy += 11){ rr(rx + rw * 0.5 - 1.5, yy, 3, 6, 1.5); ctx.fill(); }
+    ctx.fillStyle = '#ffd400';
+    ctx.beginPath();
+    ctx.moveTo(rx + 3, S * 0.30); ctx.lineTo(rx + rw * 0.30, S * 0.20); ctx.lineTo(rx + 3, S * 0.10);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(rx + rw - 3, S * 0.30); ctx.lineTo(rx + rw * 0.70, S * 0.20); ctx.lineTo(rx + rw - 3, S * 0.10);
+    ctx.closePath(); ctx.fill();
   } else if (spec.k === 'rider'){
     put((S / 56) * 0.78 * dpr);
     drawRider({ x: 0, y: 0, wob: 1.1, got: false });
@@ -1334,35 +1318,78 @@ function playSplash(quick){
 
 function drawHero(){
   var c = document.getElementById('heroAuto');
-  var dpr = Math.min(window.devicePixelRatio || 1, 3), S = 86;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3), S = 118;
   c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
   c.style.width = S + 'px'; c.style.height = S + 'px';
   var ic = c.getContext('2d'), old = ctx, mid = S / 2 * dpr;
   ctx = ic;
-  ctx.setTransform(1.26 * dpr, 0, 0, 1.26 * dpr, mid, mid + 3 * dpr);
+  ctx.setTransform(1.62 * dpr, 0, 0, 1.62 * dpr, mid, mid + 4 * dpr);
   drawAuto(0, 0, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx = old;
 }
 
-function drawBgScene(){
-  var c = document.getElementById('bgScene');
+function drawSplashBg(){
+  var c = document.getElementById('bgArt');
   if (!c) return;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var vw = window.innerWidth, vh = window.innerHeight;
-  c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr);
-  c.style.width = vw + 'px'; c.style.height = vh + 'px';
-  var ic = c.getContext('2d'), old = ctx, oRi = G.rangeIdx, oDash = G.dashY, oSpd = G.speed, oDecor = G.decor;
-  G.decor = [];
-  G.rangeIdx = 0; G.dashY = 0; G.speed = 0;
-  ctx = ic;
-  var k = Math.max(vw / W, vh / H);
-  ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (vw - W * k) / 2, dpr * (vh - H * k) / 2);
-  for (var i = 0; i < 22; i++) seedDecor(rnd(-60, H + 60));
-  drawGround(); drawRoad(); drawDecor();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx = old;
-  G.decor = oDecor; G.rangeIdx = oRi; G.dashY = oDash; G.speed = oSpd;
+  var w = window.innerWidth, h = window.innerHeight;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  var g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var base = g.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, '#1a1b1d');
+  base.addColorStop(.38, '#0f1012');
+  base.addColorStop(1, '#060707');
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+
+  var glow = g.createRadialGradient(w / 2, h * .19, 0, w / 2, h * .19, w * .9);
+  glow.addColorStop(0, 'rgba(255,176,44,.22)');
+  glow.addColorStop(.42, 'rgba(255,140,30,.07)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+
+  var topY = h * .68, hw = w * .11, bw = w * .52;
+  g.beginPath();
+  g.moveTo(w / 2 - hw, topY); g.lineTo(w / 2 + hw, topY);
+  g.lineTo(w / 2 + bw, h); g.lineTo(w / 2 - bw, h);
+  g.closePath();
+  var road = g.createLinearGradient(0, topY, 0, h);
+  road.addColorStop(0, 'rgba(70,76,72,0)');
+  road.addColorStop(.3, 'rgba(52,57,54,.55)');
+  road.addColorStop(1, 'rgba(26,29,27,.9)');
+  g.fillStyle = road; g.fill();
+
+  g.lineCap = 'round';
+  for (var i = 0; i < 8; i++){
+    var t = i / 8;
+    var y1 = topY + (h - topY) * (.04 + t * .92);
+    var y2 = y1 + (h - topY) * .06;
+    var sp = .05 * (1 + t * 3.2);
+    for (var sg = -1; sg <= 1; sg += 2){
+      g.strokeStyle = 'rgba(255,255,255,' + (.05 + t * .07).toFixed(3) + ')';
+      g.lineWidth = 1 + t * 2;
+      g.beginPath();
+      g.moveTo(w / 2 + sg * w * sp, y1);
+      g.lineTo(w / 2 + sg * w * sp * 1.15, y2);
+      g.stroke();
+    }
+  }
+
+  for (var k = 0; k < 5; k++){
+    var lx = w * (.12 + k * .19);
+    var lg = g.createLinearGradient(0, h * .72, 0, h);
+    lg.addColorStop(0, 'rgba(255,190,70,0)');
+    lg.addColorStop(1, 'rgba(255,190,70,.055)');
+    g.fillStyle = lg; g.fillRect(lx - 1, h * .72, 2.5, h * .28);
+  }
+
+  var vg = g.createRadialGradient(w / 2, h * .42, w * .2, w / 2, h * .42, w * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
 }
 
 /* ---------- leaving a run ---------- */
@@ -1402,7 +1429,8 @@ document.getElementById('rulesBtn').addEventListener('click', function(){ exitTo
 
 /* ---------- boot ---------- */
 drawHero();
-drawBgScene();
+drawSplashBg();
+window.addEventListener('resize', function(){ drawSplashBg(); });
 playSplash(false);
 for (var di = 0; di < 14; di++) seedDecor(rnd(-H, H));
 document.getElementById('bestStart').textContent = bestLine();
