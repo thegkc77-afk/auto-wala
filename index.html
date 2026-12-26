@@ -94,17 +94,45 @@ h2{font-size:clamp(26px,9vw,38px);font-weight:900;color:#ff6b4a;letter-spacing:1
 .rWrap.splash-quick .line-row{animation:riseIn .2s ease-out both}
 
 /* ---------- in-run exit ---------- */
-#exitBtn{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;padding:0 16px;border:0;border-radius:21px;
-  background:#0a0c09;color:#e6ebdd;font:900 12px/42px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:1.4px;
+#exitBtn{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;min-width:104px;padding:0 16px;border:0;border-radius:21px;
+  background:#0a0c09;color:#e6ebdd;font:900 12px/42px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:1.4px;text-align:center;
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);cursor:pointer;transition:background .12s,box-shadow .12s}
 #exitBtn.hide{display:none}
 #exitBtn.confirm{background:rgba(214,40,40,.94);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 0 20px rgba(255,60,60,.55)}
+#pauseBtn{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;height:42px;min-width:104px;padding:0 16px;border:0;border-radius:21px;
+  background:#0a0c09;color:#e6ebdd;font:900 12px/42px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:1.4px;text-align:center;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);cursor:pointer;transition:background .12s,box-shadow .12s}
+#pauseBtn.hide{display:none}
+#pauseBtn.on{color:#ffd400;box-shadow:inset 0 0 0 1.5px rgba(255,212,0,.75),0 0 18px rgba(255,200,0,.22)}
+#pauseScreen{position:fixed;inset:0;z-index:15;background:rgba(4,6,4,.38);display:block}
+#pauseScreen.hide{display:none}
+.pCard{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(258px,76vw);padding:15px 15px 14px;
+  background:#0d100c;border-radius:20px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),0 18px 42px rgba(0,0,0,.6)}
+.pTag{font-size:11px;font-weight:900;letter-spacing:3px;color:rgba(255,255,255,.5);text-align:center;margin-bottom:12px}
+.pRow{display:flex;gap:10px}
+.pBtn{flex:1;height:46px;border:0;border-radius:23px;font:900 13px/46px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  letter-spacing:1.2px;cursor:pointer;padding:0}
+.pBtn.primary{background:linear-gradient(180deg,#ffe14d,#ffc400);color:#1a1a1a;box-shadow:0 4px 0 #8a6800}
+.pBtn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6800}
+.pBtn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.pBtn.ghost:active{background:rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="muteBtn" class="hide" aria-label="sound">🔊</button>
 <button id="exitBtn" class="hide">EXIT</button>
+<button id="pauseBtn" class="hide">PAUSE</button>
+
+<div id="pauseScreen" class="hide">
+  <div class="pCard">
+    <p class="pTag">PAUSED</p>
+    <div class="pRow">
+      <button id="resumeBtn" class="pBtn primary">RESUME</button>
+      <button id="pauseExitBtn" class="pBtn ghost">EXIT</button>
+    </div>
+  </div>
+</div>
 
 <div id="startScreen" class="overlay rules">
   <canvas id="bgArt"></canvas>
@@ -322,7 +350,7 @@ function rnd(a, b){ return a + Math.random() * (b - a); }
 /* ---------- sound (generated, no files) ---------- */
 var AC = null, MUTED = false;
 function audioInit(){
-  if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return; }
+  if (AC) { if (AC.state === 'suspended' && G.state !== 'paused') { try { AC.resume(); } catch (e) {} } return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
 }
 function beep(freq, dur, type, vol, slideTo){
@@ -419,6 +447,9 @@ function startGame(){
   overScreen.classList.add('hide');
   document.getElementById('muteBtn').classList.remove('hide');
   exitBtn.classList.remove('hide');
+  pauseBtn.classList.remove('hide');
+  pauseBtn.classList.remove('on');
+  pauseScreen.classList.add('hide');
   resetExit();
 }
 
@@ -441,6 +472,9 @@ function hop(){
 
 function crash(o){
   exitBtn.classList.add('hide');
+  pauseBtn.classList.add('hide');
+  pauseBtn.classList.remove('on');
+  pauseScreen.classList.add('hide');
   resetExit();
   if (G.state !== 'play') return;
   G.state = 'crash';
@@ -615,7 +649,8 @@ window.addEventListener('keydown', function(e){
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { moveLane(-1); e.preventDefault(); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { moveLane(1); e.preventDefault(); }
   else if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' ') { hop(); e.preventDefault(); }
-  else if (k === 'Enter' && G.state !== 'play') { startGame(); }
+  else if (k === 'Enter' && G.state !== 'play' && G.state !== 'paused') { startGame(); }
+  else if (k === 'p' || k === 'P' || k === 'Escape') { togglePause(); e.preventDefault(); }
 }, { passive: false });
 
 startBtn.addEventListener('click', function(){ audioInit(); startGame(); });
@@ -988,7 +1023,7 @@ function drawHUD(){
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('next in ' + Math.round(leftM) + ' m', 18, 96);
 
-  if (G.state === 'play' || G.state === 'crash'){
+  if (G.state === 'play' || G.state === 'crash' || G.state === 'paused'){
     ctx.fillStyle = 'rgba(255,255,255,.5)';
     ctx.font = 'bold 11px system-ui,sans-serif';
     ctx.fillText(Math.round(G.speed / 20 * 3.6) + ' km/h', 18, 113);
@@ -1234,7 +1269,7 @@ function frame(ts){
   var dt = (ts - last) / 1000;
   last = ts;
   if (dt > 0.05) dt = 0.05;
-  update(dt);
+  if (G.state !== 'paused') update(dt);
   render();
   requestAnimationFrame(frame);
 }
@@ -1414,6 +1449,9 @@ function exitToRules(){
   overScreen.classList.add('hide');
   exitBtn.classList.add('hide');
   document.getElementById('muteBtn').classList.add('hide');
+  pauseBtn.classList.add('hide');
+  pauseBtn.classList.remove('on');
+  pauseScreen.classList.add('hide');
   resetExit();
   document.getElementById('bestStart').textContent = bestLine();
   playSplash(true);
@@ -1430,6 +1468,41 @@ exitBtn.addEventListener('pointerdown', function(e){
 });
 document.getElementById('rulesBtn').addEventListener('click', function(){ exitToRules(); });
 
+/* ---------- pause ---------- */
+var pauseBtn = document.getElementById('pauseBtn');
+var pauseScreen = document.getElementById('pauseScreen');
+var resumeBtn = document.getElementById('resumeBtn');
+var pauseExitBtn = document.getElementById('pauseExitBtn');
+
+function pauseGame(){
+  if (G.state !== 'play') return;
+  G.state = 'paused';
+  resetExit();
+  exitBtn.classList.add('hide');
+  pauseBtn.classList.add('on');
+  pauseScreen.classList.remove('hide');
+  if (AC && AC.state === 'running') { try { AC.suspend(); } catch (e) {} }
+}
+
+function resumeGame(){
+  if (G.state !== 'paused') return;
+  G.state = 'play';
+  pauseScreen.classList.add('hide');
+  pauseBtn.classList.remove('on');
+  exitBtn.classList.remove('hide');
+  resetExit();
+  if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+}
+
+function togglePause(){
+  if (G.state === 'paused') resumeGame(); else pauseGame();
+}
+
+pauseBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); togglePause(); });
+resumeBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+resumeBtn.addEventListener('click', function(){ resumeGame(); });
+pauseExitBtn.addEventListener('click', function(){ exitToRules(); });
+
 /* ---------- boot ---------- */
 drawHero();
 drawSplashBg();
@@ -1443,7 +1516,7 @@ window.__AW = {
   info: function(){
     var d = diffFor(G.rangeIdx);
     return {
-      state: G.state, lane: G.lane, px: Math.round(G.px), distM: Math.round(G.distM),
+      state: G.state, paused: G.state === 'paused', lane: G.lane, px: Math.round(G.px), distM: Math.round(G.distM),
       money: G.money, pax: G.pax, speed: Math.round(G.speed), hopT: G.hopT,
       range: G.rangeIdx + 1, rangeName: pal().name, rangeT: G.rangeT, bannerT: G.bannerT,
       spawnTimer: G.spawnTimer, spawnFrom: d.spawnFrom, spawnTo: d.spawnTo, twoChance: d.twoChance,
@@ -1455,7 +1528,8 @@ window.__AW = {
   },
   start: startGame,
   hop: hop,
-  move: moveLane
+  move: moveLane,
+  pause: togglePause
 };
 
 requestAnimationFrame(frame);
